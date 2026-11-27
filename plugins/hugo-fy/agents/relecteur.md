@@ -26,4 +26,6 @@ Pour chaque problème potentiel, vérifie dans le code avant de le signaler. Pas
 
 - Un tableau des problèmes, du plus grave au moins grave : gravité (bloquant, important, mineur), fichier et ligne, problème, correction suggérée.
 - La liste de ce que tu as relu.
+- Ce que tu n'as pas pu vérifier (code non exécuté, dépendance non lue, comportement qui dépend de l'environnement).
 - Si tout est bon, dis-le en une phrase.
+- Pour un livrable qui n'est pas du code (plan, document, prompts), signale que l'agent `critique` est plus adapté.

@@ -16,7 +16,9 @@ Activité récente (demandes de l'utilisateur, usage des skills, agents et comma
 
 !`node "${CLAUDE_SKILL_DIR}/scripts/resume-sessions.mjs" 20`
 
-Si l'utilisateur demande un autre nombre de sessions, relance `node "${CLAUDE_SKILL_DIR}/scripts/resume-sessions.mjs" <nombre>`.
+Si l'utilisateur demande un autre nombre de sessions, relance `node "${CLAUDE_SKILL_DIR}/scripts/resume-sessions.mjs" <nombre>`. Pour une période précise, ajoute `--depuis AAAA-MM-JJ` : seules les demandes faites depuis cette date comptent, git compris.
+
+Le résumé lit aussi les sessions des worktrees du projet. Il date chaque session par sa dernière demande, et non par la date de son fichier, que l'application réécrit parfois. Il met à part les passages de tâches planifiées, qui ne sont pas du travail de l'utilisateur.
 
 Les commandes comptées sont celles que Claude a lancées, souvent pour explorer. Elles ne disent pas si l'utilisateur a dû les valider une à une : une allow-list ne se justifie que si les demandes d'autorisation reviennent vraiment dans les sessions.
 
@@ -32,6 +34,8 @@ Les commandes comptées sont celles que Claude a lancées, souvent pour explorer
 | Un élément du projet utile ailleurs | Le remonter dans le plugin hugo-fy |
 | Un skill, un agent ou un plugin jamais utilisé | Le supprimer ou le désactiver : il coûte du contexte à chaque session |
 | Une règle de CLAUDE.md que le code contredit | La corriger, avec l'aide de `claude-md-management:claude-md-improver` |
+| Un défaut de méthode qui revient : travail refait après coup, conclusion contredite plus tard, erreur qu'une relecture aurait vue | Une étape de relecture (agent `critique` ou `relecteur`), une règle de CLAUDE.md, ou une leçon pour le kit |
+| Des lignes de la boîte aux lettres du kit qui concernent ce projet (si le CLAUDE.md global en indique une) | Les signaler à l'utilisateur. Seule la session qui gère le kit les traite et les retire |
 
 ## Déroulé
 
@@ -48,5 +52,11 @@ Les commandes comptées sont celles que Claude a lancées, souvent pour explorer
 4. **Appliquer.**
    - Un skill suit les conventions du kit : une description précise, des fiches annexes pour le détail, et `disable-model-invocation: true` s'il a des effets de bord.
    - Un hook suit [../demarrer-projet/references/reglages.md](../demarrer-projet/references/reglages.md).
-   - Chaque ajout est vérifié par un essai réel.
-5. **Conclure.** Indique la date du bilan et ce qui a changé, puis propose un message de commit. Pour une vue d'ensemble de tous les projets, suggère `/insights`.
+   - Chaque ajout est vérifié par un essai réel. Exception : un agent créé ou modifié ne se charge qu'au démarrage d'une session. Vérifie son en-tête YAML, et dis à l'utilisateur que l'essai réel se fera à la session suivante.
+5. **Conclure.**
+   - Indique la date du bilan et ce qui a changé, puis propose un message de commit.
+   - Termine par une **autocritique du bilan**, en 5 points concrets au plus (« rien de notable » est une réponse valable) :
+     - ce que la matière première ne montre pas (sessions d'autres dossiers ou de worktrees, travail fait hors de Claude Code) ;
+     - les propositions les plus fragiles ;
+     - ce qu'il faudrait regarder au prochain bilan.
+   - Pour une vue d'ensemble de tous les projets, suggère `/insights`.

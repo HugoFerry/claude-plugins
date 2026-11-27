@@ -7,7 +7,7 @@ Parcourir la grille dans l'ordre et s'arrêter à la première ligne qui corresp
 1. **Tâche claire, quelques fichiers, étapes qui s'enchaînent** : seul.
 2. **Beaucoup à lire pour une réponse courte** (recherche dans le code, logs, documentation) : un sous-agent, `Explore` par exemple. Seul son résumé revient dans la conversation.
 3. **Plusieurs sous-tâches indépendantes** (dossiers différents, questions séparées) : des sous-agents en parallèle.
-4. **Code écrit qui doit être relu** : un sous-agent relecteur qui n'a pas écrit le code.
+4. **Travail qui doit être relu** : un sous-agent qui ne l'a pas écrit. `relecteur` pour du code, `critique` pour un plan, un document ou des prompts (voir [autocritique.md](autocritique.md)).
 5. **Question ouverte, cause inconnue, pistes à confronter, ou fonctionnalité répartie sur des dossiers séparés qui demande des échanges** : une équipe d'agents, avec trois coéquipiers au maximum, sur Sonnet. Demander à l'utilisateur avant de la lancer.
 
 Annoncer le choix en une ligne, avec sa raison.
@@ -25,6 +25,7 @@ Pourquoi l'équipe n'est pas le choix par défaut :
 - **En parallèle :** plusieurs sous-agents, chacun sur son périmètre, puis une synthèse par l'orchestrateur.
 - **En chaîne :** plan, puis implémentation, tests et relecture ; chaque étape reçoit le résultat de la précédente.
 - **Vérificateur :** l'auteur ne relit jamais son propre travail.
+- **Relecture adverse :** trois regards en parallèle (complétude, cohérence, exécutant), puis une passe de non-régression après les corrections (voir [autocritique.md](autocritique.md)).
 - **Débat (équipe) :** chaque coéquipier défend une hypothèse et essaie de réfuter celles des autres. L'hypothèse qui résiste a le plus de chances d'être la bonne.
 
 ### Modèle de brief pour un sous-agent
@@ -42,10 +43,11 @@ Critère de fin : comment savoir que c'est terminé.
 ### Règles
 
 - **Un agent, un périmètre de fichiers.** Pour faire coder plusieurs agents en même temps, utiliser `isolation: worktree`.
-- **Le bon modèle pour chaque rôle :**
-  - `haiku` pour le travail mécanique ;
-  - `sonnet` par défaut pour les sous-agents et les coéquipiers ;
-  - `opus` pour l'orchestrateur et les décisions difficiles.
+- **Le bon modèle pour chaque rôle** se choisit selon la tâche, pas par principe. En cas de doute, `opus`.
+  - `sonnet`, seulement pour une tâche bien cadrée dont le résultat se vérifie : collecter ou résumer des sources, corriger un bug reproduit, coder une fonction bien spécifiée, relire selon une grille, lancer des vérifications. Sur ce périmètre, il est aussi fiable qu'`opus`, plus rapide et deux fois moins cher.
+  - `opus` pour ce qui est ouvert ou demande du jugement : l'orchestrateur, l'architecture, la synthèse, le design, le choix entre options, la critique d'un livrable, les textes importants.
+  - `haiku` pour le travail mécanique en masse.
+  - Les coéquipiers d'une équipe restent sur `sonnet`, car chacun est une session complète.
 - **Borner la durée** avec `maxTurns`.
 - **Arrêter les coéquipiers** dès que leur travail est fini : ils consomment des tokens jusqu'à leur arrêt.
 

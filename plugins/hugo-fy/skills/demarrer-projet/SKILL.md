@@ -23,7 +23,7 @@ Demande : $ARGUMENTS
 ## Principes
 
 - Les règles personnelles de l'utilisateur sont déjà dans `~/.claude/CLAUDE.md` : ne les recopie pas dans le projet.
-- Le kit fournit déjà, dans tous les projets, les agents `relecteur` et `verificateur` ainsi que la protection des fichiers secrets : ne les recrée pas.
+- Le kit fournit déjà, dans tous les projets, les agents `relecteur`, `critique` et `verificateur`, ainsi que la protection des fichiers secrets : ne les recrée pas.
 - Pas de skill au départ : les skills naissent de l'usage (`/hugo-fy:bilan`), sauf pour une procédure déjà connue et répétitive.
 - N'écris rien avant d'avoir présenté le plan et obtenu l'accord. En mode non interactif, arrête-toi après le plan.
 - Ne commite et ne pousse rien sans demande.
@@ -32,6 +32,7 @@ Demande : $ARGUMENTS
 ## Étapes
 
 1. **Comprendre le projet.**
+   - Si le dossier contient une étude faite par `/hugo-fy:etudier-idee` (`docs/faisabilite.md`, `docs/prompts/`), lis-la d'abord : elle donne les décisions déjà prises, les règles du projet et la feuille de route.
    - Projet existant : lis le README, le manifeste (`package.json`, `pyproject.toml`, `build.gradle`…), la structure des dossiers, la CI et les tests. Repère les commandes de build, de test, de lint et de formatage, ainsi que les fichiers sensibles (secrets, fichiers générés, clés).
    - Dossier vide : pose en une seule fois les questions utiles (objectif, utilisateurs, plateforme, contraintes) et propose une stack avec ta recommandation. Une fois validée, crée le squelette avec l'outil officiel de la stack, puis continue comme pour un projet existant.
 2. **Recommandations.** Lance le skill `claude-code-setup:claude-automation-recommender`. Garde ce qui sert ce projet dès maintenant, et écarte le reste en une ligne chacun.
@@ -46,8 +47,10 @@ Demande : $ARGUMENTS
    - Lance les commandes notées dans CLAUDE.md (tests, lint, build) pour prouver qu'elles fonctionnent.
    - Teste chaque hook : modifie un fichier exprès pour le déclencher, puis annule la modification.
    - Vérifie que chaque fichier JSON est valide.
+   - Pour chaque agent créé, vérifie que son en-tête YAML est valide. Son essai réel attend la session suivante, car la liste des agents se lit au démarrage : dis-le à l'utilisateur.
 6. **Bilan.**
    - Un tableau de ce qui a été créé, avec la raison de chaque élément.
    - Ce qui n'a pas pu être vérifié.
+   - Une **autocritique** de la mise en place, en 5 points concrets au plus : ce qui est fragile (une règle devinée, un hook lent, une permission large), et ce qu'il faudra revoir après quelques sessions.
    - Un message de commit proposé.
    - Un rappel : lancer `/hugo-fy:bilan` après quelques sessions de travail.

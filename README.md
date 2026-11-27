@@ -6,16 +6,17 @@ Cette marketplace, `hugoferry`, contient pour l'instant un plugin : **hugo-fy**,
 
 | Élément | Rôle |
 |---|---|
-| Skill `/hugo-fy:aide-memoire` | Les briques de Claude Code, les commandes utiles, le choix entre travailler seul, avec des sous-agents ou en équipe, la façon de formuler une demande |
+| Skill `/hugo-fy:aide-memoire` | Les briques de Claude Code, les commandes utiles, le choix entre travailler seul, avec des sous-agents ou en équipe, la façon de formuler une demande, l'autocritique et la relecture adverse |
+| Skill `/hugo-fy:etudier-idee` | Étudier une idée de projet avant de la lancer : recherches sourcées, synthèse, critiques chargés de la réfuter, puis un dossier (faisabilité, prompts de chaque étape) vérifié par une relecture adverse en plusieurs tours. Lancé seulement par l'utilisateur ; une quinzaine d'agents |
 | Skill `/hugo-fy:demarrer-projet` | Mettre en place un projet, neuf ou existant : CLAUDE.md, permissions, hooks, agents propres au projet. Lancé seulement par l'utilisateur |
 | Skill `/hugo-fy:bilan` | Repérer, à partir des sessions et de l'historique git, ce qui mérite de devenir un skill, un hook, un agent ou une partie du kit, et ce qui ne sert plus. Lancé seulement par l'utilisateur |
 | Skill `/hugo-fy:publier` | Publier une nouvelle version du kit : récupérer les changements, vérifier, augmenter la version, commiter et pousser après accord. Lancé seulement par l'utilisateur |
-| Agents `relecteur` et `verificateur` | `relecteur` (Sonnet) relit du code sans le modifier. `verificateur` (Haiku) lance tests, typecheck, lint et build, et ne rend que les échecs |
+| Agents `relecteur`, `critique` et `verificateur` | `relecteur` (Sonnet) relit du code sans le modifier. `critique` (Opus) attaque un plan, un document ou des prompts en se mettant à la place de celui qui devra les exécuter. `verificateur` (Haiku) lance tests, typecheck, lint et build, et ne rend que les échecs |
 | Hook `proteger-secrets` | Empêche Claude de lire ou de modifier un fichier secret (`.env`, clés, keystores, identifiants), avec un outil comme dans le terminal. Les modèles comme `.env.example` restent lisibles |
 
 S'installent avec le kit : `claude-code-setup` et `claude-md-management`, de la marketplace officielle d'Anthropic.
 
-Prérequis : Node.js, utilisé par le hook et par le script de `bilan`.
+Prérequis : Node.js, utilisé par le hook et par les scripts de `bilan` et d'`etudier-idee`. `etudier-idee` passe de préférence par l'outil Workflow de Claude Code, et sinon par des sous-agents classiques.
 
 ## Installer
 
@@ -59,4 +60,6 @@ claude plugin validate .
 claude plugin validate ./plugins/hugo-fy
 node tests/proteger-secrets/lancer.mjs
 node tests/publier/lancer.mjs
+node tests/bilan/lancer.mjs
+node tests/etudier-idee/lancer.mjs
 ```
