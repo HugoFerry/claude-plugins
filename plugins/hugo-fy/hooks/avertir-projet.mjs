@@ -44,7 +44,7 @@ export async function message(cwd, { maintenant = Date.now(), rappels = RAPPELS,
   const n = lireJson(join(parent, '_headmaster', 'mises-a-niveau', 'notes.json'))[cle(racine)];
   if (n?.date && maintenant - new Date(n.date).getTime() < NOTE_MS) {
     const commit = n.commit ? ` (commit ${n.commit})` : '';
-    if (n.resultat === 'mis-a-niveau') lignes.push(`Le ${date(n.date)}, la mise à niveau automatique du kit a modifié ce projet${commit} : ${n.resume ?? 'voir le rapport'}.`);
+    if (n.resultat === 'mis-a-niveau') lignes.push(`Le ${date(n.date)}, la mise à niveau automatique du kit a modifié ce projet${commit} : ${(n.resume ?? 'voir le rapport').replace(/\.+$/, '')}.`);
     if (n.resultat === 'partiel') lignes.push(`Le ${date(n.date)}, la mise à niveau automatique du kit a modifié ce projet en partie${commit} : ${n.resume ?? '?'} ; le reste attend : ${n.raison ?? 'voir le rapport'}.`);
     if (n.resultat === 'saute') lignes.push(`Le ${date(n.date)}, la mise à niveau automatique du kit a sauté ce projet : ${n.raison ?? 'raison non précisée'}.`);
     if (n.resultat === 'echec') lignes.push(`Le ${date(n.date)}, la mise à niveau automatique du kit a échoué ici : ${n.raison ?? 'voir le rapport'}.${n.commit ? '' : ' Rien n’a été commité.'}`);
