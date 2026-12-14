@@ -31,6 +31,7 @@ Demande : $ARGUMENTS
    - **minor** (0.2.0 vers 0.3.0) : nouveau skill, agent ou hook, ou comportement modifié ;
    - **major** (0.2.0 vers 1.0.0) : commande renommée ou supprimée, qui casse les habitudes.
 4. **Vérifier.**
+   - **Report dans les projets** : si un modèle que `demarrer-projet` copie dans les projets a changé (`references/reglages.md`, `references/modele-claude-md.md`, ou un fichier que son étape « Mise en place » crée dans le projet), il faut une nouvelle entrée datée de cette version dans `plugins/hugo-fy/skills/mettre-a-niveau/references/changements.md`, sinon les projets déjà en place ne recevront jamais l'amélioration. S'il en manque une, arrête-toi et propose-la. Une entrée déjà publiée ne se modifie pas : on en ajoute une nouvelle.
    - `claude plugin validate .` et `claude plugin validate ./plugins/hugo-fy` : aucune erreur.
    - Tous les tests : `node tests/<dossier>/lancer.mjs`, pour chaque dossier de `tests/`.
 5. **Mettre à jour.**

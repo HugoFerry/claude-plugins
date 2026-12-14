@@ -47,6 +47,7 @@ Demande : $ARGUMENTS
    - `.claude/settings.json` : permissions et hooks selon [references/reglages.md](references/reglages.md). Préviens l'utilisateur qu'il verra une demande d'autorisation. Claude Code protège toujours ses propres fichiers de configuration, parce que les modifier revient à changer ses permissions. Sans interface, l'écriture est refusée : donne alors le contenu à l'utilisateur pour qu'il crée le fichier lui-même.
    - Agents propres au projet (par exemple un vérificateur métier), seulement si l'analyse en montre le besoin, dans `.claude/agents/`.
    - Connecteurs MCP : seulement ceux qui servent dès maintenant. Préfère un outil en ligne de commande quand il existe.
+   - Le repère `.hugo-fy.json` à la racine : `{ "version": "<version du kit>", "mis_a_jour_le": "AAAA-MM-JJ", "appliques": [<tous les identifiants du journal ../mettre-a-niveau/references/changements.md>], "ecartes": {} }`. Un projet neuf suit déjà tous les modèles ; le repère dit à `/hugo-fy:mettre-a-niveau` et à la tâche hebdomadaire de ne lui reporter que les améliorations à venir. Si tu as écarté un modèle pour ce projet (pas de `REVIEW.md`, par exemple), mets son identifiant dans `ecartes` avec la raison.
 5. **Vérification.**
    - Lance les commandes notées dans CLAUDE.md (tests, lint, build) pour prouver qu'elles fonctionnent.
    - Teste chaque hook : modifie un fichier exprès pour le déclencher, puis annule la modification.
