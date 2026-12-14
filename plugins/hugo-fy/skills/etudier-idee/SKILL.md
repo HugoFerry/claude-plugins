@@ -3,6 +3,7 @@ name: etudier-idee
 description: Étudie une idée de projet avant de la lancer. Des recherches sourcées en parallèle, une synthèse, puis des critiques chargés de la réfuter, dont « est-ce une bonne idée ? ». Le résultat est un dossier prêt pour une session de développement (faisabilité, prompts de chaque étape, suivi des retours), vérifié par une relecture adverse en plusieurs tours. Lancé seulement par l'utilisateur, car il écrit des fichiers et lance une quinzaine d'agents.
 argument-hint: "[l'idée en quelques phrases, ou le dossier qui contient IDEE.md]"
 disable-model-invocation: true
+background: false
 allowed-tools: Read Glob Grep Bash(node *) Bash(ls *) Bash(git init *) Bash(git status *)
 ---
 
@@ -28,6 +29,7 @@ Demande : $ARGUMENTS
   - 9 pour l'étude ;
   - 3 au premier tour ;
   - 2 à chaque tour suivant.
+- **Proportionner l'étude à l'idée.** Pour une petite idée, connue, dont les inconnues sont des choix plutôt que des faits (un jeu entre amis, un petit outil perso), propose l'**étude express** : tu fais toi-même quelques recherches, tu écris une faisabilité courte et les prompts, puis un seul agent `critique` les relit. Le coût est environ dix fois moindre. Pour une idée qui dépend de données, de règles ou de techniques incertaines, garde l'étude complète, ou une version allégée (moins de sujets et d'angles, un seul tour de vérification). Annonce les options avec leur coût, et recommande-en une.
 - **L'outil Workflow est préféré.** Il lance les agents en arrière-plan et garde leurs résultats sur disque, dans un journal.
   - Il refuse un `scriptPath` hors du dossier de travail, et le dossier de ce skill en est dehors. Lis donc le script avec Read, et passe son contenu **entier et inchangé** dans `script`.
   - L'outil répond par un chemin « Script file » : les appels suivants le réutilisent avec `scriptPath`.
@@ -41,6 +43,7 @@ Demande : $ARGUMENTS
    - **Le dossier du projet.** S'il n'existe pas, propose un nom court et un emplacement, à côté des autres projets de l'utilisateur. Ne le crée qu'après son accord.
    - **Les questions bloquantes**, trois au plus, posées en une seule fois. Les autres iront dans les « questions à trancher » du dossier.
    - **Les veilles.** Si le CLAUDE.md global ou la mémoire indiquent un index de veilles, cherches-y par thème ce qui touche l'idée : un outil, une technique, un projet comparable, un piège. Garde les pistes utiles avec leur date et leur lien. Elles entrent dans le `contexte` des agents, pour que les chercheurs les vérifient et que la synthèse les pèse.
+   - **Le catalogue des skills et des MCP.** Si le CLAUDE.md global en indique un, cherches-y les skills, plugins et serveurs MCP qui serviraient l'idée, avec leur description et leur date de mise à jour. Ils entrent aussi dans le `contexte`, et le chercheur `existant` les évalue.
    - **Les sujets et les angles.** Choisis les 5 sujets de recherche et les 3 angles de critique de [references/briefs.md](references/briefs.md), en les adaptant à l'idée. L'angle `utilite` est obligatoire, et le script refuse de partir sans lui.
    - **Présente le tout** :
      - l'idée reformulée en trois lignes ;
@@ -52,7 +55,7 @@ Demande : $ARGUMENTS
      Attends l'accord. En mode non interactif, arrête-toi là.
 2. **Poser le dossier.**
    - S'il n'existe pas, écris `IDEE.md` : l'idée telle que l'utilisateur l'a décrite, sans analyse, en trois parties (l'idée, l'esprit avec ses propres mots, ce qu'il demande).
-   - Lance `git init` si le dossier n'est pas un dépôt, sans rien commiter.
+   - Lance `git init -b main` si le dossier n'est pas un dépôt, sans rien commiter. Sur ce PC, `git init` seul crée la branche `master`, alors que les prompts parlent de `main`.
 3. **Étudier.**
    - **Les arguments**, tirés de [references/briefs.md](references/briefs.md) : `contexte`, `outils`, `synthese`, `sujets` et `angles`, passés en objet JSON et non en texte. Si le CLAUDE.md ou la mémoire indiquent un outil local pour lire des pages web, ajoute-le dans `outils`.
    - **L'essai à vide.** Lis `${CLAUDE_SKILL_DIR}/scripts/etude.js`, puis lance `Workflow({ script: "<contenu de etude.js>", args: { …, essai: true } })`. Il contrôle les arguments sans lancer d'agent.
@@ -76,10 +79,11 @@ Demande : $ARGUMENTS
 5. **Présenter le verdict avant d'aller plus loin.**
    - Si la synthèse ou la critique `utilite` concluent que l'idée ne vaut pas d'être construite, qu'un outil existant suffit, ou qu'il faut d'abord tester le besoin :
      - présente ce verdict, en quelques lignes et avec ses raisons ;
-     - demande la suite : un dossier complet, un dossier réduit (`docs/faisabilite.md` seul, avec l'étape −1 et un seul tour de vérification), ou l'arrêt.
+     - demande la suite : un dossier complet, un **dossier réduit**, ou l'arrêt. Le dossier réduit contient `docs/faisabilite.md` avec l'étape −1, un seul prompt pour cette étape (le test du besoin ou l'essai), `docs/retours.md` pour noter le résultat, et un seul tour de vérification. Le reste s'écrira d'après le résultat de l'étape −1.
    - Sinon, annonce le verdict en une ligne et continue.
 6. **Consolider.** Fais-le toi-même : c'est du jugement, il ne se délègue pas.
    - `docs/faisabilite.md`, selon [references/modele-faisabilite.md](references/modele-faisabilite.md). Il intègre chaque correction des critiques. Quand tu en écartes une, le document dit pourquoi.
+   - **Avant d'écrire un seuil repris d'une critique ou d'une recherche, relis son sens** : quel centile (le 95e mesure les pires cas, le 5e les meilleurs), quel sens de l'inégalité, quelle unité. Un seuil à l'envers passe sinon la consolidation sans que personne ne le voie.
    - `docs/prompts/`, selon [references/modele-prompts.md](references/modele-prompts.md).
    - `docs/retours.md` : les résultats de l'étape −1, les réponses des plateformes et les rétros, à remplir plus tard.
    - Dans `IDEE.md`, une note qui renvoie vers la faisabilité et les prompts.

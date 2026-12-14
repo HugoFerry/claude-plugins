@@ -3,6 +3,7 @@ name: demarrer-projet
 description: Met en place Claude Code dans un projet, neuf ou existant. Écrit le CLAUDE.md, règle les permissions et les hooks, et ajoute les agents propres au projet, en s'appuyant sur l'analyse de claude-code-setup.
 argument-hint: "[description du projet, s'il est neuf]"
 disable-model-invocation: true
+background: false
 allowed-tools: Read Glob Grep Bash(pwd) Bash(ls *) Bash(git rev-parse *) Bash(echo *)
 ---
 
@@ -35,10 +36,13 @@ Demande : $ARGUMENTS
    - Si le dossier contient une étude faite par `/hugo-fy:etudier-idee` (`docs/faisabilite.md`, `docs/prompts/`), lis-la d'abord : elle donne les décisions déjà prises, les règles du projet et la feuille de route.
    - Projet existant : lis le README, le manifeste (`package.json`, `pyproject.toml`, `build.gradle`…), la structure des dossiers, la CI et les tests. Repère les commandes de build, de test, de lint et de formatage, ainsi que les fichiers sensibles (secrets, fichiers générés, clés).
    - Dossier vide : pose en une seule fois les questions utiles (objectif, utilisateurs, plateforme, contraintes) et propose une stack avec ta recommandation. Une fois validée, crée le squelette avec l'outil officiel de la stack, puis continue comme pour un projet existant.
+   - **Squelette dans un dossier qui n'est pas vide** (une étude, un `IDEE.md`) : propose d'abord de commiter ce qui existe, puis génère le squelette dans un sous-dossier temporaire et déplace son contenu à la racine. N'utilise jamais une option d'écrasement (`--overwrite`, `--force`) : elle vide le dossier.
+   - **Catalogue et veilles** : si le CLAUDE.md global indique un catalogue de skills et de MCP ou un index de veilles, cherches-y ce qui servirait au projet et propose-le dans le plan, avec sa description et sa date. Tu n'installes rien toi-même.
 2. **Recommandations.** Lance le skill `claude-code-setup:claude-automation-recommender`. Garde ce qui sert ce projet dès maintenant, et écarte le reste en une ligne chacun.
 3. **Plan.** Présente en une fois ce que tu vas créer (fichiers et contenu résumé) et pourquoi. Attends l'accord.
 4. **Mise en place.**
-   - Git : `git init` si besoin, et un `.gitignore` qui exclut les secrets, les dépendances et les builds.
+   - Git : `git init -b main` si besoin (sur ce PC, `git init` seul crée `master`), et un `.gitignore` qui exclut les secrets, les dépendances et les builds. Si le projet vérifie des fichiers mot pour mot ou par empreinte (sha256, citations), ajoute un `.gitattributes` qui fixe leurs fins de ligne (`* text=auto eol=lf`, ou `-text` pour les instantanés) : ce PC a `core.autocrlf=true`.
+   - `REVIEW.md` à la racine : les règles que `/code-review` doit vérifier dans ce projet, tirées du CLAUDE.md (par exemple « aucune clé dans le code client », « aucun import de la 3D hors de son dossier »). Court : 5 à 10 règles vérifiables.
    - `CLAUDE.md` : suis [references/modele-claude-md.md](references/modele-claude-md.md).
    - `.claude/settings.json` : permissions et hooks selon [references/reglages.md](references/reglages.md). Préviens l'utilisateur qu'il verra une demande d'autorisation. Claude Code protège toujours ses propres fichiers de configuration, parce que les modifier revient à changer ses permissions. Sans interface, l'écriture est refusée : donne alors le contenu à l'utilisateur pour qu'il crée le fichier lui-même.
    - Agents propres au projet (par exemple un vérificateur métier), seulement si l'analyse en montre le besoin, dans `.claude/agents/`.

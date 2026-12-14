@@ -8,13 +8,14 @@ Ce fichier est partagé via git. Les réglages personnels, non partagés, vont d
 {
   "permissions": {
     "allow": ["Bash(npm test *)", "Bash(npm run lint *)", "Bash(npm run typecheck *)"],
-    "deny": ["Read(./.env)", "Read(./.env.*)"]
+    "deny": ["Read(./.env)", "Read(./.env.local)", "Read(./.env.*.local)", "Read(./.env.production)", "Read(./.env.development)"]
   }
 }
 ```
 
 - **`allow`** : uniquement les commandes du projet sans risque (tests, lint, typecheck, build). Jamais une commande qui publie, déploie ou supprime.
-- **`deny`** : les fichiers secrets que Claude ne doit pas lire.
+- **`deny`** : les fichiers secrets que Claude ne doit pas lire. N'écris pas de motif large comme `.env.*` : il bloquerait aussi le fichier d'exemple sans valeurs (`.env.example`), que le hook du kit autorise exprès. Le hook `proteger-secrets` du kit couvre de toute façon tous les fichiers d'environnement : ces règles sont une seconde barrière.
+- **Serveurs MCP d'un service en ligne** (Supabase, Vercel…) : déclare-les dans `.mcp.json` en les limitant au projet quand le service le permet (par exemple `project_ref` pour Supabase). Mets en `allow` leurs outils de lecture et en `ask` ceux qui écrivent, déploient ou lancent du SQL.
 - La syntaxe des règles évolue. En cas de doute, vérifie-la sur https://code.claude.com/docs/en/permissions.
 
 ## Hooks selon la stack
@@ -33,6 +34,7 @@ Règles pour un bon hook :
 - **Ciblé :** il ne traite que le fichier concerné.
 - **Silencieux quand tout va bien.**
 - **Portable :** un script Node pour les projets JavaScript ou TypeScript, Python sinon. Évite `jq`, absent sur Windows.
+- **Forme « exec »** (`"command": "node", "args": [...]`, sans shell) : une note de septembre 2026 dit que la documentation des hooks la recommande pour un script désigné par un chemin. Vérifie-le sur https://code.claude.com/docs/en/hooks avant de l'utiliser ; sinon, garde la forme du modèle ci-dessous, qui a fait ses preuves.
 
 ## Modèle : lint d'un projet JavaScript ou TypeScript
 
@@ -67,8 +69,8 @@ try {
   execSync(`npx --no-install oxlint --deny-warnings "${file}"`, { stdio: 'pipe' });
 } catch (e) {
   process.stderr.write(
-    `Lint de ${file} : corrige ce que ta modification a introduit. ` +
-      `Les avertissements déjà présents peuvent rester : signale-les sans les corriger.\n` +
+    `Lint de ${file} : corrige ce que ta modification a introduit, ` +
+      `et laisse le lint vert : le script lint du projet échoue au moindre avertissement.\n` +
       `${e.stdout ?? ''}${e.stderr ?? ''}`,
   );
   process.exit(2);

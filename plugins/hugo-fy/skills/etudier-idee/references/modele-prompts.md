@@ -28,6 +28,10 @@ Chaque prompt sert à un moment précis du projet. La future session « <Projet>
 
 ## Les leçons à appliquer (tirées des relectures d'une étude précédente)
 
+- **Rien n'est cité sans être créé avant.** Chaque commande, script npm, branche, fichier ou dossier cité dans un prompt doit être créé par un prompt antérieur, ou par le même prompt avant d'être utilisé (exemple : un `npm run preview` qu'aucun prompt ne créait). C'est un point de la grille de cohérence.
+- **Des dossiers nommés pour les médias tiers.** Un prompt qui manipule des images, des sons ou des fichiers de tiers donne leurs dossiers exacts et les motifs exacts du `.gitignore`. « Tout média tiers hors de git » ne suffit pas : les dérivés finissent commités.
+- **Un squelette dans un dossier qui n'est pas vide** se génère dans un sous-dossier temporaire, puis se déplace, après le commit de l'étude ; jamais d'option d'écrasement.
+
 - **Claude ne voit aucune clé.**
   - L'utilisateur crée lui-même les fichiers de secrets et pose les secrets en ligne.
   - Les scripts chargent `.env.local` eux-mêmes (`process.loadEnvFile(".env.local")`) : une commande qui nomme ce fichier est bloquée par le hook de protection des secrets du kit.

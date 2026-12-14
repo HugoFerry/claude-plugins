@@ -12,7 +12,7 @@ Cette marketplace, `hugoferry`, contient pour l'instant un plugin : **hugo-fy**,
 | Skill `/hugo-fy:bilan` | Repérer, à partir des sessions et de l'historique git, ce qui mérite de devenir un skill, un hook, un agent ou une partie du kit, et ce qui ne sert plus. Lancé seulement par l'utilisateur |
 | Skill `/hugo-fy:publier` | Publier une nouvelle version du kit : récupérer les changements, vérifier, augmenter la version, commiter et pousser après accord. Lancé seulement par l'utilisateur |
 | Agents `relecteur`, `critique` et `verificateur` | `relecteur` (Sonnet) relit du code sans le modifier. `critique` (Opus) attaque un plan, un document ou des prompts en se mettant à la place de celui qui devra les exécuter. `verificateur` (Haiku) lance tests, typecheck, lint et build, et ne rend que les échecs |
-| Hook `proteger-secrets` | Empêche Claude de lire ou de modifier un fichier secret (`.env`, clés, keystores, identifiants), avec un outil comme dans le terminal. Les modèles comme `.env.example` restent lisibles |
+| Hook `proteger-secrets` | Empêche Claude de lire ou de modifier un fichier secret (`.env`, clés, keystores, identifiants), avec un outil comme dans le terminal (Bash, PowerShell, terminal de l'app de bureau), sans bloquer un simple texte qui cite un de ces noms. Les modèles comme `.env.example` restent lisibles |
 
 S'installent avec le kit : `claude-code-setup` et `claude-md-management`, de la marketplace officielle d'Anthropic.
 

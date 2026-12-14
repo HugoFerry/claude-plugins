@@ -3,6 +3,7 @@ name: publier
 description: Publie une nouvelle version du plugin hugo-fy sur GitHub. Récupère les changements faits ailleurs, vérifie, augmente le numéro de version, commite, puis pousse après accord, pour que les autres ordinateurs reçoivent la mise à jour.
 argument-hint: "[patch | minor | major, ou résumé des changements]"
 disable-model-invocation: true
+background: false
 allowed-tools: Read Edit Bash(git *) Bash(node *) Bash(claude plugin validate *) Bash(echo *)
 ---
 

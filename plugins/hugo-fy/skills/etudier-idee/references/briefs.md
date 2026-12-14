@@ -67,7 +67,7 @@ Chaque brief se termine par la même consigne : « Rends entre 6 et 12 constats,
 |---|---|
 | `donnees` | Les données et les accès dont l'idée dépend : API, formats, contenu exact des données utiles (avec un exemple), limites de requêtes, clés et quotas, profondeur d'historique, ce qui n'est pas accessible. |
 | `regles` | Les règles : conditions d'utilisation et politiques des plateformes concernées, licences, vie privée et consentement des personnes dont on traite les données, ce qui est explicitement interdit et ses sanctions, les démarches obligatoires (inscription, clé, mention légale) et leur délai. |
-| `existant` | L'existant : outils, applis et projets qui font déjà tout ou partie de l'idée, ce que chacun fait bien, leurs manques par rapport à l'idée, et ce que l'utilisateur pourrait utiliser à la place sans rien construire. |
+| `existant` | L'existant : outils, applis et projets qui font déjà tout ou partie de l'idée, ce que chacun fait bien, leurs manques par rapport à l'idée, et ce que l'utilisateur pourrait utiliser à la place sans rien construire. Pour chaque outil cité, ouvre sa page de fonctions ou sa FAQ, et dis ce qu'il couvre de **chacune** des fonctions demandées : un outil vu seulement comme « source de données » peut en réalité faire l'essentiel de l'idée. Évalue aussi les skills, plugins et serveurs MCP proposés dans le contexte. |
 | `methode` | La méthode du domaine : comment bien faire ce que l'idée promet (par exemple des statistiques fiables avec peu de données, un jeu équilibré, une progression pédagogique, des calculs nutritionnels justes), les preuves disponibles, et les pièges connus qui mènent à des conclusions fausses. |
 | `technique` | La technique : une stack adaptée à ce que l'utilisateur sait faire, l'hébergement et son coût chiffré, la protection des clés et secrets, le déploiement, et les alternatives écartées avec leur raison. |
 
@@ -128,6 +128,8 @@ Relis le dossier selon cette grille, et signale chaque écart avec fichier:ligne
 7. Sécurité : aucun secret, identifiant réel de personne ou adresse e-mail dans les fichiers ; les clés restent hors de git et hors du code client, partout de la même façon.
 8. Faits incertains de docs/etude/recherches.md présentés comme sûrs.
 9. Tableaux markdown cassés.
+10. Chaque commande, script, branche ou fichier cité dans un prompt est créé par un prompt antérieur, ou plus haut dans le même prompt.
+11. Le sens de chaque seuil : centile (le 95e pour les pires cas), sens de l'inégalité, unité.
 ```
 
 **`executant`** (modèle `opus`)
