@@ -43,11 +43,12 @@ Critère de fin : comment savoir que c'est terminé.
 ### Règles
 
 - **Un agent, un périmètre de fichiers.** Pour faire coder plusieurs agents en même temps, utiliser `isolation: worktree`.
-- **Le bon modèle pour chaque rôle** se choisit selon la tâche, pas par principe. En cas de doute, `opus`.
-  - `sonnet`, seulement pour une tâche bien cadrée dont le résultat se vérifie : collecter ou résumer des sources, corriger un bug reproduit, coder une fonction bien spécifiée, relire selon une grille, lancer des vérifications. Sur ce périmètre, il est aussi fiable qu'`opus`, plus rapide et deux fois moins cher.
-  - `opus` pour ce qui est ouvert ou demande du jugement : l'orchestrateur, l'architecture, la synthèse, le design, le choix entre options, la critique d'un livrable, les textes importants.
-  - `haiku` pour le travail mécanique en masse.
-  - Les coéquipiers d'une équipe restent sur `sonnet`, car chacun est une session complète.
+- **Le bon modèle pour chaque rôle** se choisit parmi les modèles disponibles dans l'environnement selon la tâche, pas par principe. En cas de doute, prendre le niveau fort :
+  - **Léger / rapide** pour le travail mécanique en masse et les vérifications répétitives ;
+  - **Standard** pour une tâche bien cadrée dont le résultat se vérifie (collecter ou résumer des sources, corriger un bug reproduit, coder une fonction spécifiée, relire selon une grille). Après deux échecs sur le même problème, passer au niveau fort ;
+  - **Fort (raisonnement)** pour ce qui est ouvert ou demande du jugement (orchestration, architecture, synthèse, design, sécurité/droits, choix entre options, critique d'un livrable, textes importants) ;
+  - **Très lourd / coûteux** *(si disponible)* : jamais sans l'accord de l'utilisateur ;
+  - Les coéquipiers d'une équipe restent au niveau standard, car chacun est une session complète.
 - **Borner la durée** avec `maxTurns`.
 - **Arrêter les coéquipiers** dès que leur travail est fini : ils consomment des tokens jusqu'à leur arrêt.
 
