@@ -9,6 +9,7 @@ Avant un plan, une tâche non triviale ou le lancement d'un sous-agent (jamais p
 
 ## Économie et coordination
 
+- Avant une nouvelle idée de projet ou une fonctionnalité importante encore floue, propose d'abord `/grill-me` à Hugo pour verrouiller les décisions par questions (puis `/hugo-fy:etudier-idee` avant `/hugo-fy:demarrer-projet` pour un nouveau projet).
 - Délègue ce qui lit beaucoup pour rendre peu (recherche dans le code, logs, documentation, sources) ; fais-le seul quand cela tient en quelques actions.
 - Évite de changer de modèle en plein milieu d'une conversation (cela fait relire tout le contexte) : préfère une nouvelle session ou un sous-agent dédié, en indiquant en tête de consigne le niveau conseillé.
 - Adapte l'effort à la tâche (bas pour le mécanique et les vérifications, moyen par défaut, élevé seulement pour le jugement). Signale en une ligne si la session principale tourne inutilement à un niveau très élevé.
