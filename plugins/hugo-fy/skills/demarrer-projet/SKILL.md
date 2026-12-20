@@ -44,6 +44,7 @@ Demande : $ARGUMENTS
    - Git : `git init -b main` si besoin (sur ce PC, `git init` seul crée `master`), et un `.gitignore` qui exclut les secrets, les dépendances et les builds. Si le projet vérifie des fichiers mot pour mot ou par empreinte (sha256, citations), ajoute un `.gitattributes` qui fixe leurs fins de ligne (`* text=auto eol=lf`, ou `-text` pour les instantanés) : ce PC a `core.autocrlf=true`.
    - `REVIEW.md` à la racine : les règles que `/code-review` doit vérifier dans ce projet, tirées du CLAUDE.md (par exemple « aucune clé dans le code client », « aucun import de la 3D hors de son dossier »). Court : 5 à 10 règles vérifiables.
    - `CLAUDE.md` : suis [references/modele-claude-md.md](references/modele-claude-md.md).
+   - `AGENTS.md` à la racine : pointeur court (< 1 Ko) vers `CLAUDE.md`, suivant [references/modele-claude-md.md](references/modele-claude-md.md), suivi dans git.
    - `.claude/settings.json` : permissions et hooks selon [references/reglages.md](references/reglages.md). Préviens l'utilisateur qu'il verra une demande d'autorisation. Claude Code protège toujours ses propres fichiers de configuration, parce que les modifier revient à changer ses permissions. Sans interface, l'écriture est refusée : donne alors le contenu à l'utilisateur pour qu'il crée le fichier lui-même.
    - Agents propres au projet (par exemple un vérificateur métier), seulement si l'analyse en montre le besoin, dans `.claude/agents/`.
    - Connecteurs MCP : seulement ceux qui servent dès maintenant. Préfère un outil en ligne de commande quand il existe.

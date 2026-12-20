@@ -90,14 +90,21 @@ const IGNORED = new Set(['cd', 'Set-Location', 'echo', 'head', 'tail', 'grep', '
 const count = (map, key, n = 1) => map.set(key, (map.get(key) ?? 0) + n);
 
 function compterCommande(commandes, ligne) {
-  // Une ligne peut enchaîner plusieurs commandes : on compte chacune. On ne coupe pas sur « ; », très présent
-  // dans les scripts passés en argument, et un segment qui ne commence pas par un nom de commande est ignoré.
-  for (const segment of String(ligne ?? '').split(/&&|\|\||\|/)) {
+  // Une ligne peut enchaîner plusieurs commandes : on compte chacune. On retire d'abord le corps
+  // des heredocs et le contenu des chaînes entre guillemets/apostrophes pour ne pas couper sur un
+  // « | » présent dans du texte. On ne coupe pas sur « ; », très présent dans les scripts.
+  const nettoye = String(ligne ?? '')
+    .replace(/<<-?\s*(['"]?)(\w+)\1[^\n]*\n[\s\S]*?\n\s*\2(?=\s|$)/g, ' ')
+    .replace(/"(?:\\.|[^"\\])*"|'[^']*'/g, '""');
+  for (const segment of nettoye.split(/&&|\|\||\|/)) {
     const mots = segment.trim().split(/\s+/);
     while (mots.length && /^\w+=\S*$/.test(mots[0])) mots.shift(); // VAR=valeur commande
     if (!mots[0] || IGNORED.has(mots[0]) || !/^[A-Za-z][\w.:-]*$/.test(mots[0])) continue;
     if (mots[0] === 'git' && mots[1] === '-C') mots.splice(1, 2); // git -C <chemin> status
-    count(commandes, mots.slice(0, ['npm', 'npx', 'pnpm', 'git', 'claude'].includes(mots[0]) ? 2 : 1).join(' ').slice(0, 40));
+    const taille = ['npm', 'pnpm'].includes(mots[0]) && mots[1] === 'run' && mots[2]
+      ? 3
+      : ['npm', 'npx', 'pnpm', 'git', 'claude'].includes(mots[0]) ? 2 : 1;
+    count(commandes, mots.slice(0, taille).join(' ').slice(0, 40));
   }
 }
 
@@ -148,7 +155,8 @@ async function lireSession(fichier) {
 
 // Les fichiers candidats. Avec --depuis, la date de modification sert seulement de préfiltre : un fichier non
 // modifié depuis la date ne peut rien contenir de récent. Sans --depuis, on lit les plus récemment modifiés.
-const fichiers = [];
+// Si un même nom de fichier .jsonl existe dans le dossier du projet et dans un worktree, on garde le plus récent.
+const parNom = new Map();
 for (const dossier of dossiers) {
   let noms = [];
   try {
@@ -158,12 +166,17 @@ for (const dossier of dossiers) {
   }
   for (const f of noms) {
     try {
-      fichiers.push({ fichier: join(dossier, f), modifie: statSync(join(dossier, f)).mtimeMs });
+      const fichier = join(dossier, f);
+      const modifie = statSync(fichier).mtimeMs;
+      const cle = f.toLowerCase();
+      const existant = parNom.get(cle);
+      if (!existant || modifie > existant.modifie) parNom.set(cle, { fichier, modifie });
     } catch {
       // fichier disparu entre-temps
     }
   }
 }
+const fichiers = [...parNom.values()];
 const candidats = (depuisMs ? fichiers.filter((f) => f.modifie >= depuisMs) : fichiers.sort((a, b) => b.modifie - a.modifie).slice(0, max * 3));
 
 const sessions = [];

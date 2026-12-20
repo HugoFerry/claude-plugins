@@ -79,6 +79,106 @@ function suiteSansDanger(suite) {
   }
 }
 
+// Découpe les arguments d'une commande en respectant apostrophes et guillemets.
+function decouperArguments(texte) {
+  const tokens = [];
+  const re = /"((?:\\.|[^"\\])*)"|'([^']*)'|(\S+)/g;
+  let m;
+  let courant = '';
+  let debut = -1;
+  let finPrecedente = -1;
+  for (const part of texte.matchAll(re)) {
+    const pos = part.index;
+    const morceau = part[0];
+    if (finPrecedente === pos && debut >= 0) {
+      courant += morceau;
+      finPrecedente = pos + morceau.length;
+    } else {
+      if (debut >= 0) tokens.push(courant);
+      courant = morceau;
+      debut = pos;
+      finPrecedente = pos + morceau.length;
+    }
+  }
+  if (debut >= 0) tokens.push(courant);
+  return tokens;
+}
+
+const OPTIONS_MOTIF = new Set(['-e', '--regexp', '-pattern']);
+const OPTIONS_FICHIER = new Set(['-f', '--file']);
+const OPTIONS_AVEC_VALEUR = new Set(['-m', '-a', '-b', '-c', '--max-count', '--after-context', '--before-context', '--context', '--include', '--exclude', '--glob', '-g', '-t', '-T']);
+
+// Pour grep/egrep/fgrep/rg/Select-String, neutralise seulement le motif de recherche (jamais
+// les fichiers lus, ni -f/--file, ni un segment où le shell exécute quelque chose).
+function neutraliserMotifGrep(verbe, reste) {
+  if (executeQuelqueChose(reste)) return `${verbe}${reste}`;
+  const tokens = decouperArguments(reste);
+  const gardes = [];
+  let motifVu = false;
+  let finOptions = false;
+  for (let i = 0; i < tokens.length; i++) {
+    const tok = tokens[i];
+    if (/^>{1,2}$/.test(tok)) {
+      if (i + 1 < tokens.length) gardes.push(tokens[++i]);
+      continue;
+    }
+    if (/^>{1,2}/.test(tok)) {
+      gardes.push(tok.replace(/^>{1,2}/, ''));
+      continue;
+    }
+    if (!finOptions && tok === '--') {
+      finOptions = true;
+      continue;
+    }
+    if (!finOptions && tok.startsWith('-') && tok !== '-') {
+      const low = tok.toLowerCase();
+      if (OPTIONS_MOTIF.has(low)) {
+        i++; // saute le motif
+        motifVu = true;
+        continue;
+      }
+      if (/^--regexp=/.test(low) || /^-pattern[:=]/.test(low) || /^-e.+/.test(tok)) {
+        motifVu = true;
+        continue;
+      }
+      if (OPTIONS_FICHIER.has(low)) {
+        if (i + 1 < tokens.length) gardes.push(tokens[++i]); // garde le fichier à contrôler
+        motifVu = true;
+        continue;
+      }
+      if (/^--file=/.test(low)) {
+        gardes.push(tok.slice(tok.indexOf('=') + 1));
+        motifVu = true;
+        continue;
+      }
+      if (OPTIONS_AVEC_VALEUR.has(low) || OPTIONS_AVEC_VALEUR.has(tok)) {
+        i++;
+        continue;
+      }
+      // Options courtes combinées finissant par e (ex. -ie motif) ou f (ex. -if fichier).
+      if (/^-[A-Za-z]{2,}$/.test(tok)) {
+        if (tok.endsWith('e')) {
+          i++;
+          motifVu = true;
+          continue;
+        }
+        if (tok.endsWith('f')) {
+          if (i + 1 < tokens.length) gardes.push(tokens[++i]);
+          motifVu = true;
+          continue;
+        }
+      }
+      continue;
+    }
+    if (!motifVu) {
+      motifVu = true; // premier argument positionnel = motif
+      continue;
+    }
+    gardes.push(tok);
+  }
+  return `${verbe} ${gardes.join(' ')}`;
+}
+
 // Retire le texte qui n'est que du texte : le corps d'un heredoc versé dans cat ou tee, et les
 // arguments d'un echo ou printf. Les cibles de redirection (> fichier, >> fichier) restent contrôlées.
 function mots(commande) {
@@ -99,6 +199,10 @@ function mots(commande) {
       for (const m of reste.matchAll(/>{1,2}\s*("[^"]*"|'[^']*'|[^\s;&|]+)/g)) cibles.push(m[1].replace(/^["']|["']$/g, ''));
       return `${debut}${verbe} `;
     },
+  );
+  c = c.replace(
+    /(^|[;&|\n]\s*)(grep|egrep|fgrep|rg|Select-String)\b([^;&|\n]*)/gi,
+    (_tout, debut, verbe, reste) => `${debut}${neutraliserMotifGrep(verbe, reste)}`,
   );
   return [...c.split(/[\s"'`;|&<>(){}=,]+/).filter(Boolean), ...cibles];
 }

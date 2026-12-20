@@ -123,6 +123,11 @@ try {
   verifier('hook : partiel, raison de l’attente donnée', /en partie.*def5678.*le reste attend : 2 fichiers non commités/.test(m4 ?? ''), m4);
   verifier('hook : note de plus de 7 jours ignorée', !/vieille note/.test((await message(p.vieuxTravail, opts)) ?? ''));
 
+  writeFileSync(notes, JSON.stringify({
+    [cle(p.aJour)]: { date, resultat: 'saute', raison: 'occupé', a_faire: ['ajouter REVIEW.md'] },
+  }));
+  verifier('hook : note « saute » tue quand le projet est à jour', (await message(p.aJour, opts)) === null);
+
   const sortie = execFileSync('node', [join(kit, 'hooks', 'avertir-projet.mjs')], { input: 'pas du json', encoding: 'utf8' });
   verifier('hook : entrée illisible, aucune sortie et code 0', sortie === '');
 } finally {

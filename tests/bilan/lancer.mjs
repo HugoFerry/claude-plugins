@@ -34,6 +34,8 @@ const worktree = join(maison, '.claude', 'projects', `${nom}--claude-worktrees-e
 ecrire(sessions, 'recente.jsonl', [
   humain('Bonjour <system-reminder>texte caché</system-reminder> monde', maintenant - JOUR),
   outil('Skill', { skill: 'hugo-fy:bilan' }, maintenant - JOUR),
+  outil('Bash', { command: 'npm run test:db' }, maintenant - JOUR),
+  outil('Bash', { command: 'echo "a | motfaux | b"' }, maintenant - JOUR),
   humain('<command-message>bilan</command-message> <command-name>/hugo-fy:bilan</command-name>', maintenant - JOUR),
 ]);
 // Une vieille session réécrite récemment par l'application : sa date de modification est récente.
@@ -43,6 +45,11 @@ ecrire(sessions, 'planifiee.jsonl', [
   outil('Bash', { command: 'curl https://exemple.test' }, maintenant - 2 * JOUR),
 ]);
 ecrire(worktree, 'w.jsonl', [humain('Travail dans le worktree', maintenant - 3 * JOUR)]);
+// Un même fichier présent à la fois dans le dossier du projet et dans un worktree : compté une seule fois.
+const d1 = ecrire(sessions, 'doublon.jsonl', [humain('Demande doublon', maintenant - JOUR)]);
+const d2 = ecrire(worktree, 'doublon.jsonl', [humain('Demande doublon', maintenant - JOUR)]);
+utimesSync(d1, new Date(maintenant - 2 * JOUR), new Date(maintenant - 2 * JOUR));
+utimesSync(d2, new Date(maintenant - JOUR), new Date(maintenant - JOUR));
 // Une session dont la première ligne commence par un BOM, avec un texte où l'utilisateur écrit lui-même < et >.
 writeFileSync(join(sessions, 'bom.jsonl'), `﻿${JSON.stringify(humain('Liste <string> et a < b > c', maintenant - JOUR))}`);
 // Une session dont la date de modification est ancienne : écartée d'office par le préfiltre de --depuis.
@@ -76,20 +83,22 @@ const r7 = lancer([`--depuis=${semaine}`]);
 const ENTETE = /^# \d+ session\(s\) interactive\(s\).*\((\d+) demande\(s\)\), (\d+) passage\(s\) de tâches planifiées/;
 const cas = [
   ['--depuis : sortie sans erreur', r1.status === 0],
-  ['--depuis : 3 sessions interactives (dossier principal, BOM et worktree)', /^# 3 session\(s\) interactive\(s\)/.test(r1.stdout)],
-  ['en-tête lisible par preparer.mjs : 4 demandes, 1 passage planifié', ENTETE.test(r1.stdout) && r1.stdout.match(ENTETE)[1] === '4' && r1.stdout.match(ENTETE)[2] === '1'],
+  ['--depuis : 4 sessions interactives (doublon dédoublonné)', /^# 4 session\(s\) interactive\(s\)/.test(r1.stdout)],
+  ['en-tête lisible par preparer.mjs : 5 demandes, 1 passage planifié', ENTETE.test(r1.stdout) && r1.stdout.match(ENTETE)[1] === '5' && r1.stdout.match(ENTETE)[2] === '1'],
   ['ligne précédée d’un BOM lue, < et > de l’utilisateur gardés', r1.stdout.includes('Liste <string> et a < b > c')],
   ['commit du premier jour à 00:30 compté', /## Git : 1 commit\(s\)/.test(r5.stdout) && r5.stdout.includes('Commit du premier jour')],
   ['--dossier sans valeur refusé', r6.status === 1],
-  ['--depuis=AAAA-MM-JJ accepté', r7.status === 0 && /^# 3 session\(s\)/.test(r7.stdout)],
+  ['--depuis=AAAA-MM-JJ accepté', r7.status === 0 && /^# 4 session\(s\)/.test(r7.stdout)],
   ['casse du dossier de sessions ignorée, worktree trouvé', r1.stdout.includes('Travail dans le worktree')],
   ['balises système retirées, commande gardée par son nom', r1.stdout.includes('Bonjour monde') && !r1.stdout.includes('texte caché') && r1.stdout.includes('/hugo-fy:bilan')],
   ['vieille session réécrite écartée', !r1.stdout.includes('Une demande de septembre')],
   ['passage planifié compté à part', /- ma-tache : 1/.test(r1.stdout)],
   ['usage d’un passage planifié non compté', !r1.stdout.includes('curl')],
   ['skill utilisé compté', r1.stdout.includes('hugo-fy:bilan (1)')],
-  ['sans --depuis : toutes les sessions interactives', /^# 5 session\(s\) interactive\(s\)/.test(r2.stdout) && r2.stdout.includes('Une demande de septembre')],
-  ['--dossier : seulement le dossier demandé', /^# 1 session\(s\) interactive\(s\)/.test(r3.stdout) && !r3.stdout.includes('Bonjour monde')],
+  ['commande npm run détaillée (npm run test:db)', r1.stdout.includes('npm run test:db (1)')],
+  ['pipe dans une chaîne entre guillemets ignoré', !r1.stdout.includes('motfaux')],
+  ['sans --depuis : toutes les sessions interactives', /^# 6 session\(s\) interactive\(s\)/.test(r2.stdout) && r2.stdout.includes('Une demande de septembre')],
+  ['--dossier : seulement le dossier demandé', /^# 2 session\(s\) interactive\(s\)/.test(r3.stdout) && !r3.stdout.includes('Bonjour monde')],
   ['date invalide refusée', r4.status === 1],
   ['git absent signalé sans erreur', r1.stdout.includes('pas de dépôt git ici')],
 ];

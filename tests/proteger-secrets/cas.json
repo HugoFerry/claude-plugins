@@ -56,5 +56,11 @@
   { "attendu": "autorisé", "entree": { "tool_name": "PowerShell", "tool_input": { "command": "Write-Output \"ok\" | Out-File log.txt" } } },
   { "attendu": "autorisé", "entree": { "tool_name": "Bash", "tool_input": { "command": "echo \"- relire .env.example\" | tee -a notes.md | tee -a copie.md" } } },
   { "attendu": "autorisé", "entree": { "tool_name": "Bash", "tool_input": { "command": "grep -n \"master.key\" README.md" } } },
-  { "attendu": "autorisé", "entree": { "tool_name": "Bash", "tool_input": { "command": "echo \"- la règle Read(./.env.*) bloque aussi .env.example\" | tee -a notes/a-traiter.md" } } }
+  { "attendu": "autorisé", "entree": { "tool_name": "Bash", "tool_input": { "command": "echo \"- la règle Read(./.env.*) bloque aussi .env.example\" | tee -a notes/a-traiter.md" } } },
+  { "attendu": "autorisé", "entree": { "tool_name": "Bash", "tool_input": { "command": "git ls-files | grep -iE \"\\.env|secret\"" } } },
+  { "attendu": "autorisé", "entree": { "tool_name": "Bash", "tool_input": { "command": "grep -n \"\\.env\\.local\" CLAUDE.md" } } },
+  { "attendu": "autorisé", "entree": { "tool_name": "Bash", "tool_input": { "command": "grep -e \"\\.env\" README.md" } } },
+  { "attendu": "bloqué", "entree": { "tool_name": "Bash", "tool_input": { "command": "grep -f .env README.md" } } },
+  { "attendu": "bloqué", "entree": { "tool_name": "Bash", "tool_input": { "command": "grep \"\\.env\" .env.local" } } },
+  { "attendu": "bloqué", "entree": { "tool_name": "Bash", "tool_input": { "command": "grep \"$(cat .env)\" README.md" } } }
 ]

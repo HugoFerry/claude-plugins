@@ -47,3 +47,9 @@ Ce que `demarrer-projet` met dans un projet (CLAUDE.md, `.claude/settings.json`,
 **S'applique si** : le projet a un `.mcp.json` qui déclare un serveur d'un service en ligne (Supabase, Vercel…) sans le limiter au projet (pour Supabase, pas de `project_ref` dans l'adresse), ou sans répartir ses outils entre `allow` (lecture) et `ask` (écriture, déploiement, SQL) dans `.claude/settings.json`. Sinon, écarte avec la raison « déjà limité ».
 **Changement** : proposer à Hugo l'adresse limitée au projet et la répartition des outils, puis appliquer ce qu'il accepte. Ne recopie dans aucun compte rendu une valeur de `.mcp.json` (adresse complète, en-tête, jeton) : nomme seulement le serveur.
 **Vérification** : JSON valide ; le serveur répond encore à la session suivante (à dire à Hugo, car la liste des serveurs se lit au démarrage).
+
+### agents-md-pointeur · 0.6.0
+**Automatique** : oui.
+**S'applique si** : il n'y a pas de `AGENTS.md` à la racine, ou `AGENTS.md` dépasse 1 024 octets (copie dupliquée de `CLAUDE.md` qui risque de dériver ou d'être tronquée par la limite cumulée de 32 KiB de Codex). Si `AGENTS.md` est déjà un pointeur court (< 1 Ko) renvoyant à `CLAUDE.md`, écarte avec la raison « déjà un pointeur court ».
+**Changement** : écrire à la racine un `AGENTS.md` court (< 1 Ko) renvoyant vers `CLAUDE.md` (source unique de vérité) et vers les fiches `.claude/rules/*.md` ou `<dossier>/CLAUDE.md` si le projet en utilise. Suivre `AGENTS.md` dans git (retirer `/AGENTS.md` de `.gitignore` s'il y figure). Si `.codex/` ou `.agents/` existent, les suivre aussi dans git après avoir vérifié qu'aucun fichier privé local n'y figure (ou l'exclure explicitement dans `.gitignore`).
+**Vérification** : `AGENTS.md` fait moins de 1 024 octets, cite `CLAUDE.md`, et `git status` confirme qu'il est suivi.

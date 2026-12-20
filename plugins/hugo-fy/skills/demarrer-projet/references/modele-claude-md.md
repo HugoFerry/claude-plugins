@@ -43,4 +43,26 @@ But : dire à Claude ce qu'il ne peut pas deviner en lisant le code, en moins de
 - Les procédures longues : elles vont dans un skill.
 - Les secrets.
 
+## Taille et découpage
+
+- `CLAUDE.md` racine : **≤ 20 000 octets** (viser moins de 80 à 150 lignes).
+- Chaque fiche `.claude/rules/<sujet>.md` ou `<dossier>/CLAUDE.md` : **≤ 12 000 octets**.
+- Quand un sujet grossit, délester son détail dans `.claude/rules/<sujet>.md` (avec champ `paths`) ou `<dossier>/CLAUDE.md`, et garder seulement une table d'index à la racine.
+
+## AGENTS.md (pointeur pour Codex et autres agents)
+
+- `AGENTS.md` à la racine reste un pointeur minimal **< 1 Ko** qui renvoie à `CLAUDE.md` (source unique de vérité) et aux fiches `.claude/rules/` ou `<dossier>/CLAUDE.md`, pour éviter toute dérive et préserver la limite cumulée de 32 KiB (`project_doc_max_bytes`) de Codex.
+- `AGENTS.md` (et `.codex/` / `.agents/` s'ils existent) sont suivis dans git, en excluant explicitement dans `.gitignore` tout fichier privé/local qu'un skill copierait (par exemple un carnet local).
+
+```markdown
+# Instructions pour les agents
+
+La source unique des règles, commandes et conventions de ce projet est [CLAUDE.md](CLAUDE.md).
+
+- **Lis `CLAUDE.md` en entier avant toute action.**
+- **Ne recopie jamais les règles ici** : ce fichier reste un pointeur court (< 1 Ko) pour éviter toute dérive et préserver le budget cumulé de 32 KiB (`project_doc_max_bytes`).
+- Si le projet découpe des règles par sujet (`.claude/rules/*.md` ou `<dossier>/CLAUDE.md`), lis la fiche du domaine concerné avant d'agir.
+- Applique toutes les règles qui nomment « Claude » à l'agent qui exécute la session, sans modifier les chemins `.claude/`.
+```
+
 Langue : celle du projet.
