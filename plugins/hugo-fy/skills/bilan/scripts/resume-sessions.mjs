@@ -110,7 +110,7 @@ function compterCommande(commandes, ligne) {
 
 // Lit une session ligne à ligne (certaines dépassent plusieurs centaines de Mo).
 async function lireSession(fichier) {
-  const session = { fichier, demandes: [], debut: 0, derniere: 0, planifiee: null, skills: new Map(), agents: new Map(), commandes: new Map() };
+  const session = { fichier, demandes: [], debut: 0, derniere: 0, planifiee: null, skills: new Map(), agents: new Map(), commandes: new Map(), commandesSlash: new Map() };
   let premiere = true;
   const rl = readline.createInterface({ input: createReadStream(fichier, 'utf8'), crlfDelay: Infinity });
   for await (const ligneBrute of rl) {
@@ -135,6 +135,10 @@ async function lireSession(fichier) {
     }
     const dansLaPeriode = !depuisMs || quand >= depuisMs;
     if (entree.type === 'user' && entree.origin?.kind === 'human' && dansLaPeriode) {
+      const brut = brutDe(contenu);
+      for (const m of brut.matchAll(/<command-name>\s*(\/[^\s<]+)\s*<\/command-name>/g)) {
+        count(session.commandesSlash, m[1]);
+      }
       const texte = texteDe(contenu);
       if (texte) {
         session.demandes.push(texte.slice(0, 300));
@@ -146,6 +150,7 @@ async function lireSession(fichier) {
         if (part.type !== 'tool_use') continue;
         if (part.name === 'Skill') count(session.skills, part.input?.skill ?? '?');
         if (part.name === 'Agent' || part.name === 'Task') count(session.agents, part.input?.subagent_type ?? 'general-purpose');
+        if (part.name === 'Workflow') count(session.agents, 'Workflow');
         if (part.name === 'Bash' || part.name === 'PowerShell') compterCommande(session.commandes, part.input?.command);
       }
     }
@@ -214,13 +219,15 @@ if (planifiees.size) {
 const skills = new Map();
 const agents = new Map();
 const commandes = new Map();
+const commandesSlash = new Map();
 for (const s of toutesInteractives) {
   for (const [k, v] of s.skills) count(skills, k, v);
   for (const [k, v] of s.agents) count(agents, k, v);
   for (const [k, v] of s.commandes) count(commandes, k, v);
+  for (const [k, v] of s.commandesSlash) count(commandesSlash, k, v);
 }
 const top = (map, n) => [...map].sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => `${k} (${v})`).join(', ') || 'aucun';
-console.log(`\n## Utilisation (sessions interactives)\n- Skills : ${top(skills, 15)}\n- Sous-agents : ${top(agents, 10)}\n- Commandes les plus lancées : ${top(commandes, 15)}`);
+console.log(`\n## Utilisation (sessions interactives)\n- Skills : ${top(skills, 15)}\n- Commandes slash : ${top(commandesSlash, 15)}\n- Sous-agents : ${top(agents, 10)}\n- Commandes les plus lancées : ${top(commandes, 15)}`);
 
 // Historique git, toutes branches comprises (le travail des worktrees vit sur leurs branches) : les commits à
 // la même forme trahissent une procédure répétée, et les fichiers souvent modifiés montrent où se concentre le

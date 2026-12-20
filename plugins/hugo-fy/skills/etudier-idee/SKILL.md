@@ -29,7 +29,7 @@ Demande : $ARGUMENTS
   - 9 pour l'étude ;
   - 3 au premier tour ;
   - 2 à chaque tour suivant.
-- **Proportionner l'étude à l'idée.** Pour une petite idée, connue, dont les inconnues sont des choix plutôt que des faits (un jeu entre amis, un petit outil perso), propose l'**étude express** : tu fais toi-même quelques recherches, tu écris une faisabilité courte et les prompts, puis un seul agent `critique` les relit. Le coût est environ dix fois moindre. Pour une idée qui dépend de données, de règles ou de techniques incertaines, garde l'étude complète, ou une version allégée (moins de sujets et d'angles, un seul tour de vérification). Annonce les options avec leur coût, et recommande-en une.
+- **Proportionner l'étude à l'idée.** Pour une petite idée, connue, dont les inconnues sont des choix plutôt que des faits (un jeu entre amis, un petit outil perso), propose l'**étude express** : tu fais toi-même quelques recherches, tu gardes l'essentiel (`docs/faisabilite.md` court, `docs/prompts/`, `docs/retours.md`) et un seul agent `critique` les relit, en évitant le workflow complet à 12–16 agents. Le coût est environ dix fois moindre. Pour une idée qui dépend de données, de règles ou de techniques incertaines, garde l'étude complète, ou une version allégée (moins de sujets et d'angles, un seul tour de vérification). Annonce les options avec leur coût, et recommande-en une.
 - **L'outil Workflow est préféré.** Il lance les agents en arrière-plan et garde leurs résultats sur disque, dans un journal.
   - Il refuse un `scriptPath` hors du dossier de travail, et le dossier de ce skill en est dehors. Lis donc le script avec Read, et passe son contenu **entier et inchangé** dans `script`.
   - L'outil répond par un chemin « Script file » : les appels suivants le réutilisent avec `scriptPath`.
@@ -79,7 +79,9 @@ Demande : $ARGUMENTS
 5. **Présenter le verdict avant d'aller plus loin.**
    - Si la synthèse ou la critique `utilite` concluent que l'idée ne vaut pas d'être construite, qu'un outil existant suffit, ou qu'il faut d'abord tester le besoin :
      - présente ce verdict, en quelques lignes et avec ses raisons ;
-     - demande la suite : un dossier complet, un **dossier réduit**, ou l'arrêt. Le dossier réduit contient `docs/faisabilite.md` avec l'étape −1, un seul prompt pour cette étape (le test du besoin ou l'essai), `docs/retours.md` pour noter le résultat, et un seul tour de vérification. Le reste s'écrira d'après le résultat de l'étape −1.
+     - demande la suite : un dossier complet, un **dossier réduit**, ou l'**arrêt**.
+       - Le dossier réduit contient `docs/faisabilite.md` avec l'étape −1, un seul prompt pour cette étape (le test du besoin ou l'essai), `docs/retours.md` pour noter le résultat, et un seul tour de vérification. Le reste s'écrira d'après le résultat de l'étape −1.
+       - Si l'utilisateur choisit l'**arrêt** : écris en tête d'`IDEE.md` `> **Arrêté le AAAA-MM-JJ, après l'étude.**` avec les raisons en 2–3 puces, et propose de commiter `IDEE.md` et `docs/etude/` pour garder une trace versionnée sans dossier sale.
    - Sinon, annonce le verdict en une ligne et continue.
 6. **Consolider.** Fais-le toi-même : c'est du jugement, il ne se délègue pas.
    - `docs/faisabilite.md`, selon [references/modele-faisabilite.md](references/modele-faisabilite.md). Il intègre chaque correction des critiques. Quand tu en écartes une, le document dit pourquoi.

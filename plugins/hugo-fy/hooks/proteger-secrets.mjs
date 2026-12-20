@@ -207,17 +207,28 @@ function mots(commande) {
   return [...c.split(/[\s"'`;|&<>(){}=,]+/).filter(Boolean), ...cibles];
 }
 
-const outil = entree.tool_input ?? {};
-const champs = [outil.file_path, outil.notebook_path, outil.path].filter(Boolean);
+const estAntigravity = Boolean(entree && typeof entree.toolCall === 'object' && entree.toolCall !== null);
+const outil = estAntigravity ? (entree.toolCall.args ?? {}) : (entree.tool_input ?? {});
+const champs = estAntigravity
+  ? [outil.Path, outil.AbsolutePath, outil.TargetFile, outil.file_path, outil.path].filter(Boolean)
+  : [outil.file_path, outil.notebook_path, outil.path].filter(Boolean);
+const commande = estAntigravity ? (outil.CommandLine ?? outil.command) : outil.command;
 const secret =
   champs.find((chemin) => estSecret(chemin, false)) ??
-  (typeof outil.command === 'string' ? mots(outil.command).find((mot) => estSecret(mot, true)) : undefined);
+  (typeof commande === 'string' ? mots(commande).find((mot) => estSecret(mot, true)) : undefined);
 
 if (secret) {
-  process.stderr.write(
+  const message =
     `Accès refusé par hugo-fy : « ${secret} » est un fichier secret (clés, mots de passe). ` +
-      `Ne le lis pas et ne le modifie pas, par aucun moyen (outil ou terminal). ` +
-      `Si l'opération est nécessaire, explique à l'utilisateur ce qu'il doit faire lui-même.\n`,
-  );
+    `Ne le lis pas et ne le modifie pas, par aucun moyen (outil ou terminal). ` +
+    `Si l'opération est nécessaire, explique à l'utilisateur ce qu'il doit faire lui-même.`;
+  if (estAntigravity) {
+    process.stdout.write(JSON.stringify({ decision: 'deny', reason: message }));
+    process.exit(0);
+  }
+  process.stderr.write(`${message}\n`);
   process.exit(2);
+}
+if (estAntigravity) {
+  process.stdout.write(JSON.stringify({ decision: 'allow' }));
 }

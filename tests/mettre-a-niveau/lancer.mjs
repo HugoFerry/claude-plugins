@@ -128,6 +128,24 @@ try {
   }));
   verifier('hook : note « saute » tue quand le projet est à jour', (await message(p.aJour, opts)) === null);
 
+  // Contrôles de taille (CLAUDE.md / AGENTS.md) et de parité des skills (.claude ↔ .agents)
+  const pGros = projet('gros-docs', { repere: { version: '0.5.0', appliques: ['premier-changement'], ecartes: { 'second-changement': 'sans objet' } } });
+  writeFileSync(join(pGros, 'CLAUDE.md'), 'x'.repeat(20_500));
+  writeFileSync(join(pGros, 'AGENTS.md'), 'y'.repeat(1_200));
+  mkdirSync(join(pGros, '.claude', 'skills', 'foo'), { recursive: true });
+  mkdirSync(join(pGros, '.agents', 'skills', 'foo'), { recursive: true });
+  writeFileSync(join(pGros, '.claude', 'skills', 'foo', 'SKILL.md'), '# foo v2\n');
+  writeFileSync(join(pGros, '.agents', 'skills', 'foo', 'SKILL.md'), '# foo v1\n');
+  const mGros = await message(pGros, opts);
+  verifier('hook : CLAUDE.md > 20 000 octets signalé', /CLAUDE\.md pèse 20500 octets/.test(mGros ?? ''), mGros);
+  verifier('hook : AGENTS.md > 1 024 octets signalé', /AGENTS\.md pèse 1200 octets/.test(mGros ?? ''), mGros);
+  verifier('hook : divergence .claude/skills ↔ .agents/skills signalée', /foo \(contenu différent\)/.test(mGros ?? ''), mGros);
+
+  writeFileSync(join(pGros, 'CLAUDE.md'), '# Projet\n');
+  writeFileSync(join(pGros, 'AGENTS.md'), '# Pointeur\n');
+  writeFileSync(join(pGros, '.agents', 'skills', 'foo', 'SKILL.md'), '# foo v2\n');
+  verifier('hook : aucun rappel quand tailles et skills sont alignés', (await message(pGros, opts)) === null);
+
   const sortie = execFileSync('node', [join(kit, 'hooks', 'avertir-projet.mjs')], { input: 'pas du json', encoding: 'utf8' });
   verifier('hook : entrée illisible, aucune sortie et code 0', sortie === '');
 } finally {

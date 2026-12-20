@@ -80,3 +80,24 @@ try {
 Beaucoup de linters terminent sans erreur quand ils ne trouvent que des avertissements, et le hook ne dirait alors rien. Force-les : `--deny-warnings` pour oxlint, `--max-warnings 0` pour eslint.
 
 Tester le hook : introduire exprès un problème de lint dans un fichier (par exemple une instruction `debugger`), vérifier que Claude reçoit le message, puis annuler la modification.
+
+## Modèle : Supabase limité au projet
+
+Pour tout projet Supabase, éviter le connecteur Supabase général (qui voit aussi les autres projets) et brancher un serveur dédié dans `.mcp.json` :
+
+```json
+{
+  "mcpServers": {
+    "supabase-<projet>": {
+      "type": "http",
+      "url": "https://mcp.supabase.com/mcp?project_ref=<PROJECT_REF>&features=database,docs,development,functions,debugging"
+    }
+  }
+}
+```
+
+Dans `.claude/settings.json` :
+- **Connecteur Supabase général** en `deny` (pour empêcher tout accès aux autres projets).
+- **Outils de lecture** en `allow` : `list_tables`, `list_extensions`, `list_migrations`, `get_advisors`, `get_issues`, `query_logs`, `search_docs`, `get_project_url`, `get_publishable_keys`, `generate_typescript_types`, `list_edge_functions`, `get_edge_function`.
+- **Outils d'écriture / déploiement** (`apply_migration`, `execute_sql`, `deploy_edge_function`) en `ask` (ou laissés hors de `allow`), et `create_edge_function_secret` en `deny`.
+- **Vérifications** : contrôler `/mcp` en début de session (seul `supabase-<projet>` doit répondre côté Supabase) et lancer `get_issues` (sécurité) après chaque migration.

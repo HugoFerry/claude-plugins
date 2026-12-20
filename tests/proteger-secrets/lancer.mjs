@@ -25,6 +25,24 @@ for (const { attendu, entree: brute } of cas) {
   const cible = entree.tool_input.file_path ?? entree.tool_input.path ?? entree.tool_input.command;
   console.log(`${ok ? 'OK   ' : 'ÉCHEC'} ${entree.tool_name.padEnd(10)} ${cible.padEnd(44)} attendu ${attendu}, obtenu ${obtenu}`);
 }
+// Cas Antigravity (payload toolCall.args, réponse JSON stdout + code 0)
+const casAg = [
+  { attendu: 'deny', entree: { toolCall: { name: 'read_file', args: { Path: '.env.local' } } } },
+  { attendu: 'allow', entree: { toolCall: { name: 'run_command', args: { CommandLine: 'npm test' } } } },
+];
+for (const { attendu, entree } of casAg) {
+  const r = spawnSync(process.execPath, [hook], { input: JSON.stringify(entree), encoding: 'utf8' });
+  let decision = `erreur (code ${r.status})`;
+  try {
+    if (r.status === 0) decision = JSON.parse(r.stdout).decision;
+  } catch {
+    decision = 'json invalide';
+  }
+  const ok = decision === attendu;
+  if (!ok) echecs++;
+  console.log(`${ok ? 'OK   ' : 'ÉCHEC'} ag:${entree.toolCall.name.padEnd(11)} attendu ${attendu}, obtenu ${decision}`);
+}
+const total = cas.length + casAg.length;
 rmSync(dossierAvecCle, { recursive: true, force: true });
-console.log(`\n${cas.length - echecs}/${cas.length} cas conformes`);
+console.log(`\n${total - echecs}/${total} cas conformes`);
 process.exit(echecs ? 1 : 0);

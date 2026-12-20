@@ -56,6 +56,17 @@ Pour un essai ponctuel sans rien installer :
 claude --plugin-dir ./plugins/hugo-fy
 ```
 
+## Partager avec Antigravity
+
+Les mêmes `skills/`, `agents/` et hooks de sécurité (`proteger-secrets`, `proteger-commandes`, compatibles à la fois Claude Code et Antigravity) sont partagés sans duplication dans `%USERPROFILE%\.gemini\config\plugins\hugo-fy\` :
+- `plugin.json` et `hooks.json` au format natif Antigravity ;
+- jonctions Windows vers `plugins/hugo-fy/skills` et `plugins/hugo-fy/agents` (source unique de vérité) :
+
+```powershell
+cmd /c mklink /J "$env:USERPROFILE\.gemini\config\plugins\hugo-fy\skills" "C:\HugoProjects\claude-plugins\plugins\hugo-fy\skills"
+cmd /c mklink /J "$env:USERPROFILE\.gemini\config\plugins\hugo-fy\agents" "C:\HugoProjects\claude-plugins\plugins\hugo-fy\agents"
+```
+
 ## Tests
 
 ```bash

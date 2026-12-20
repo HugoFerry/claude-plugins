@@ -17,5 +17,23 @@ for (const { attendu, entree } of cas) {
   if (!ok) echecs++;
   console.log(`${ok ? 'OK   ' : 'ÉCHEC'} ${entree.tool_name.padEnd(10)} ${entree.tool_input.command.padEnd(48)} attendu ${attendu}, obtenu ${obtenu}`);
 }
-console.log(`\n${cas.length - echecs}/${cas.length} cas conformes`);
+// Cas Antigravity (payload toolCall.args, réponse JSON stdout + code 0)
+const casAg = [
+  { attendu: 'deny', entree: { toolCall: { name: 'run_command', args: { CommandLine: 'git reset --hard' } } } },
+  { attendu: 'allow', entree: { toolCall: { name: 'run_command', args: { CommandLine: 'git status' } } } },
+];
+for (const { attendu, entree } of casAg) {
+  const r = spawnSync(process.execPath, [hook], { input: JSON.stringify(entree), encoding: 'utf8' });
+  let decision = `erreur (code ${r.status})`;
+  try {
+    if (r.status === 0) decision = JSON.parse(r.stdout).decision;
+  } catch {
+    decision = 'json invalide';
+  }
+  const ok = decision === attendu;
+  if (!ok) echecs++;
+  console.log(`${ok ? 'OK   ' : 'ÉCHEC'} ag:${entree.toolCall.name.padEnd(11)} ${entree.toolCall.args.CommandLine.padEnd(40)} attendu ${attendu}, obtenu ${decision}`);
+}
+const total = cas.length + casAg.length;
+console.log(`\n${total - echecs}/${total} cas conformes`);
 process.exit(echecs ? 1 : 0);

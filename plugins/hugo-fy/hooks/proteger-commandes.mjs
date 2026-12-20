@@ -14,8 +14,14 @@ try {
   process.exit(0);
 }
 
-const commande = entree?.tool_input?.command;
-if (typeof commande !== 'string' || !commande.trim()) process.exit(0);
+const estAntigravity = Boolean(entree && typeof entree.toolCall === 'object' && entree.toolCall !== null);
+const commande = estAntigravity
+  ? (entree.toolCall.args?.CommandLine ?? entree.toolCall.args?.command)
+  : entree?.tool_input?.command;
+if (typeof commande !== 'string' || !commande.trim()) {
+  if (estAntigravity) process.stdout.write(JSON.stringify({ decision: 'allow' }));
+  process.exit(0);
+}
 
 // Un texte d'echo/printf n'est inoffensif que s'il ne fait rien exécuter.
 function executeQuelqueChose(texte) {
@@ -172,10 +178,17 @@ const propre = nettoyer(commande);
 for (const segment of propre.split(/&&|\|\||[;|\n]/)) {
   const raison = verifierSegment(segment);
   if (raison) {
-    process.stderr.write(
+    const message =
       `Commande bloquée par hugo-fy (proteger-commandes) : ${raison}. ` +
-        `Utilise une alternative sûre ou demande explicitement à l'utilisateur de la lancer lui-même.\n`,
-    );
+      `Utilise une alternative sûre ou demande explicitement à l'utilisateur de la lancer lui-même.`;
+    if (estAntigravity) {
+      process.stdout.write(JSON.stringify({ decision: 'deny', reason: message }));
+      process.exit(0);
+    }
+    process.stderr.write(`${message}\n`);
     process.exit(2);
   }
+}
+if (estAntigravity) {
+  process.stdout.write(JSON.stringify({ decision: 'allow' }));
 }

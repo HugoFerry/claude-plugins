@@ -34,6 +34,7 @@ const worktree = join(maison, '.claude', 'projects', `${nom}--claude-worktrees-e
 ecrire(sessions, 'recente.jsonl', [
   humain('Bonjour <system-reminder>texte caché</system-reminder> monde', maintenant - JOUR),
   outil('Skill', { skill: 'hugo-fy:bilan' }, maintenant - JOUR),
+  outil('Workflow', { script: 'x' }, maintenant - JOUR),
   outil('Bash', { command: 'npm run test:db' }, maintenant - JOUR),
   outil('Bash', { command: 'echo "a | motfaux | b"' }, maintenant - JOUR),
   humain('<command-message>bilan</command-message> <command-name>/hugo-fy:bilan</command-name>', maintenant - JOUR),
@@ -95,6 +96,8 @@ const cas = [
   ['passage planifié compté à part', /- ma-tache : 1/.test(r1.stdout)],
   ['usage d’un passage planifié non compté', !r1.stdout.includes('curl')],
   ['skill utilisé compté', r1.stdout.includes('hugo-fy:bilan (1)')],
+  ['commande slash comptée', r1.stdout.includes('Commandes slash : /hugo-fy:bilan (1)')],
+  ['outil Workflow compté dans Sous-agents', r1.stdout.includes('Workflow (1)')],
   ['commande npm run détaillée (npm run test:db)', r1.stdout.includes('npm run test:db (1)')],
   ['pipe dans une chaîne entre guillemets ignoré', !r1.stdout.includes('motfaux')],
   ['sans --depuis : toutes les sessions interactives', /^# 6 session\(s\) interactive\(s\)/.test(r2.stdout) && r2.stdout.includes('Une demande de septembre')],
