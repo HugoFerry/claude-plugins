@@ -1,6 +1,6 @@
 ---
 name: bilan
-description: Fait le bilan d'un projet pour repérer ce qui mérite d'être automatisé : procédure répétée (skill), oubli ou correction qui revient (hook ou règle CLAUDE.md), grosse tâche isolable (sous-agent), élément utile à plusieurs projets (kit), et ce qui ne sert plus. Propose d'abord, n'applique rien sans accord.
+description: "Fait le bilan d'un projet pour repérer ce qui mérite d'être automatisé : procédure répétée (skill), oubli ou correction qui revient (hook ou règle CLAUDE.md), grosse tâche isolable (sous-agent), élément utile à plusieurs projets (kit), et ce qui ne sert plus. Propose d'abord, n'applique rien sans accord."
 argument-hint: "[nombre de sessions à analyser, 20 par défaut]"
 disable-model-invocation: true
 background: false

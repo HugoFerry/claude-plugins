@@ -35,6 +35,8 @@ Pas de section pour la forme : « rien de notable » est une réponse valable. E
 
 **Revérifier les chiffres.** Un chiffre d'un sous-agent qui porte une décision se recalcule par un script avant d'être présenté. Sur un projet de jeu, un sous-agent Opus a donné avec assurance des pourcentages faux (72 % au lieu de 63 %).
 
+**Preuves avant de dire « fini ».** Chaque affirmation (« tests verts », « build OK », « corrigé ») s'appuie sur une commande exécutée *après* la dernière modification, jamais sur un passage antérieur ni sur une intuition (« devrait marcher »). Si une vérification n'a pas tourné, le dire clairement dans l'autocritique.
+
 ## Pour aller plus loin
 
 ### Les trois regards d'une relecture adverse

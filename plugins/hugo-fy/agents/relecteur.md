@@ -21,6 +21,7 @@ Le message qui te lance précise ce qu'il faut relire : des fichiers, un commit,
 5. **Lisibilité** : noms trompeurs, duplication, complexité inutile. Seulement si c'est significatif.
 
 Pour chaque problème potentiel, vérifie dans le code avant de le signaler. Pas de doute présenté comme une certitude, pas de remarque de goût personnel.
+Ne valide jamais une modification sur supposition (« ça devrait marcher ») : signale tout écart de test, de lint ou de preuve manquante avant de conclure.
 
 ## Ce que tu rends
 

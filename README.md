@@ -14,6 +14,7 @@ Cette marketplace, `hugoferry`, contient pour l'instant un plugin : **hugo-fy**,
 | Skill `/hugo-fy:publier` | Publier une nouvelle version du kit : récupérer les changements, vérifier, augmenter la version, commiter et pousser après accord. Lancé seulement par l'utilisateur |
 | Agents `relecteur`, `critique` et `verificateur` | `relecteur` (Sonnet) relit du code sans le modifier. `critique` (Opus) attaque un plan, un document ou des prompts en se mettant à la place de celui qui devra les exécuter. `verificateur` (Haiku) lance tests, typecheck, lint et build, et ne rend que les échecs |
 | Hook `proteger-secrets` | Empêche Claude de lire ou de modifier un fichier secret (`.env`, clés, keystores, identifiants), avec un outil comme dans le terminal (Bash, PowerShell, terminal de l'app de bureau), sans bloquer un simple texte qui cite un de ces noms. Les modèles comme `.env.example` restent lisibles |
+| Hook `proteger-commandes` | Bloque les commandes destructrices irréversibles (`git reset --hard`, `git push --force/-f` sans `--force-with-lease`, `git clean -f`, `git checkout -- .`, `git restore .`, `git branch -D`, `rm -rf` / `Remove-Item -Recurse -Force` sur cible critique) dans Bash, PowerShell et le terminal de l'app de bureau |
 | Hook `avertir-projet` | Au début de chaque session dans un projet, fait dire à Claude où en est le projet : la dernière mise à niveau automatique (faite, partielle ou sautée, et pourquoi), les améliorations du kit en attente et qui les appliquera, et les changements non commités oubliés depuis plus de 12 heures |
 
 S'installent avec le kit : `claude-code-setup` et `claude-md-management`, de la marketplace officielle d'Anthropic.
@@ -61,6 +62,7 @@ claude --plugin-dir ./plugins/hugo-fy
 claude plugin validate .
 claude plugin validate ./plugins/hugo-fy
 node tests/proteger-secrets/lancer.mjs
+node tests/proteger-commandes/lancer.mjs
 node tests/publier/lancer.mjs
 node tests/bilan/lancer.mjs
 node tests/etudier-idee/lancer.mjs
