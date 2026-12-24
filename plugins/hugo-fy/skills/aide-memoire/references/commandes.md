@@ -11,7 +11,7 @@
 | Relire des changements | `/code-review` |
 | Simplifier le code modifié | `/simplify` |
 | Vérifier qu'une modification marche dans l'app | `/run` |
-| Faire réfléchir plus ou moins | `/effort` |
+| Faire réfléchir plus ou moins | `/effort` ; dans l'app de bureau, une session peut aussi changer son propre effort, à la demande de l'utilisateur ou selon un plan validé (outil `set_session_effort`, `session_id` : `self`) |
 | Changer de modèle | `/model` |
 | Obtenir des réponses plus rapides (même modèle Opus) | `/fast` |
 

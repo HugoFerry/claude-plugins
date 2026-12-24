@@ -20,7 +20,8 @@ Chaque prompt sert à un moment précis du projet. La future session « <Projet>
    - les actions de l'utilisateur, au moment où elles interviennent.
 2. **Le prompt à coller**, dans un bloc de texte, qui contient :
    - les documents à relire ;
-   - un plan à présenter avant de coder ;
+   - le modèle et l'effort à choisir pour la session, en tête ;
+   - un plan à présenter avant de coder, avec les moments où l'effort change : une fois le plan validé, la session applique ces changements elle-même, ou dit à l'utilisateur quoi régler si elle ne le peut pas ;
    - le périmètre, découpé en lots qu'une session peut boucler ;
    - les vérifications avant de dire « fini » ;
    - le mode de travail.

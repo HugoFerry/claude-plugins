@@ -1,7 +1,7 @@
 {
   "name": "hugo-fy",
   "description": "Mon kit Claude Code : étudier une idée, démarrer un projet proprement, repérer ce qui mérite d'être automatisé, publier ses évolutions, autocritique et relecture adverse, aide-mémoire, protection des secrets.",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "homepage": "https://github.com/HugoFerry/claude-plugins",
   "author": {
     "name": "Hugo Ferry"

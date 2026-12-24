@@ -26,7 +26,7 @@ Demande : $ARGUMENTS
 - Les règles personnelles de l'utilisateur sont déjà dans `~/.claude/CLAUDE.md` : ne les recopie pas dans le projet.
 - Le kit fournit déjà, dans tous les projets, les agents `relecteur`, `critique` et `verificateur`, ainsi que la protection des fichiers secrets : ne les recrée pas.
 - Pas de skill au départ : les skills naissent de l'usage (`/hugo-fy:bilan`), sauf pour une procédure déjà connue et répétitive.
-- N'écris rien avant d'avoir présenté le plan et obtenu l'accord. En mode non interactif, arrête-toi après le plan.
+- N'écris rien avant d'avoir présenté le plan et obtenu l'accord. Le plan donne le modèle et l'effort, avec les moments où l'effort change ; une fois validé, la session applique ces changements elle-même (règle « Modèle et effort » du CLAUDE.md global). En mode non interactif, arrête-toi après le plan.
 - Ne commite et ne pousse rien sans demande.
 - Si un CLAUDE.md ou un `.claude/` existe déjà, complète-les sans écraser ce qui s'y trouve.
 
