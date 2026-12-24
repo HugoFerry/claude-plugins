@@ -60,7 +60,7 @@ Ne signale que des problèmes réels et précis, vérifiés dans les fichiers, s
 phase('Vérifier')
 const resultats = await parallel(A.regards.map(r => () =>
   agent(`${A.contexte}\n\nFichiers à relire :\n${fichiers}\n\n${COMMUN}\n\n${r.brief}`,
-    { label: `regard:${r.cle}`, phase: 'Vérifier', schema: REMARQUES, model: r.modele })))
+    { label: `regard:${r.cle}`, phase: 'Vérifier', schema: REMARQUES, model: r.modele, effort: 'medium' })))
 
 const regards = {}
 const decompte = { bloquant: 0, a_corriger: 0, mineur: 0 }

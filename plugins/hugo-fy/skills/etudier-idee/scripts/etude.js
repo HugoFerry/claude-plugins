@@ -81,7 +81,7 @@ log(`${agentsPrevus} agents prévus : ${A.sujets.length} chercheurs (${modeleRec
 phase('Recherche')
 const recherches = await parallel(A.sujets.map(s => () =>
   agent(`${A.contexte}\n\n${s.brief}\n\n${A.outils}`,
-    { label: `recherche:${s.cle}`, phase: 'Recherche', schema: RECHERCHE, model: modeleRecherche })))
+    { label: `recherche:${s.cle}`, phase: 'Recherche', schema: RECHERCHE, model: modeleRecherche, effort: 'medium' })))
 const rendues = recherches.filter(Boolean)
 const perdues = A.sujets.filter((_, i) => !recherches[i]).map(s => s.cle)
 log(`${rendues.length}/${A.sujets.length} recherches rendues${perdues.length ? ` ; perdues : ${perdues.join(', ')}` : ''}`)
@@ -90,13 +90,13 @@ if (rendues.length === 0) return { erreur: 'Aucune recherche rendue : étude arr
 phase('Synthèse')
 const synthese = await agent(
   `${A.contexte}\n\nVoici les recherches de ${rendues.length} chercheurs (JSON) :\n${JSON.stringify(rendues, null, 1)}\n\n${A.synthese}`,
-  { label: 'synthèse', phase: 'Synthèse', model: 'opus' })
+  { label: 'synthèse', phase: 'Synthèse', model: 'opus', effort: 'high' })
 if (!synthese) return { erreur: 'La synthèse n’a pas été rendue.', recherches: rendues, perdues }
 
 phase('Critique')
 const critiques = await parallel(A.angles.map(a => () =>
   agent(`${A.contexte}\n\nVoici la synthèse de faisabilité à critiquer :\n\n${synthese}\n\n${a.brief}\n\n${A.outils}\n\nSois exigeant et précis. Réponds en français.`,
-    { label: `critique:${a.cle}`, phase: 'Critique', schema: CRITIQUE, model: 'opus' })))
+    { label: `critique:${a.cle}`, phase: 'Critique', schema: CRITIQUE, model: 'opus', effort: 'medium' })))
 const critiquesRendues = critiques.filter(Boolean)
 const critiquesPerdues = A.angles.filter((_, i) => !critiques[i]).map(a => a.cle)
 if (critiquesPerdues.length) log(`Critiques perdues : ${critiquesPerdues.join(', ')}`)

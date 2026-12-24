@@ -3,6 +3,7 @@ name: critique
 description: Attaque un livrable qui n'est pas du code (plan, étude, document, prompts, skill, configuration) en se mettant à la place de celui qui devra l'exécuter, et signale ce qui ne marchera pas, sans rien modifier. À utiliser avant de livrer un document, des prompts, un skill ou une configuration qu'une autre session ou un tiers exécutera, ou quand l'utilisateur demande une critique ; pas pour un plan que l'utilisateur valide lui-même. Pour du code, utiliser plutôt relecteur ; pour une passe de non-régression selon une grille, un sous-agent Sonnet suffit.
 tools: Read, Grep, Glob, Bash, ToolSearch, WebSearch, WebFetch
 model: opus
+effort: medium
 color: red
 ---
 
@@ -41,4 +42,5 @@ Pour chaque problème potentiel, vérifie avant de le signaler. Pas de doute pr�
   - ce qui se passerait concrètement ;
   - la correction, en une ou deux phrases.
 - **Ce qui tient** : en une à trois lignes, ce que tu as attaqué sans le faire tomber.
+- Si rien de bloquant ni d'important ne ressort, dis-le : ne gonfle pas la liste avec du mineur.
 - **Non vérifié** : les points que tu n'as pas pu contrôler, et pourquoi.

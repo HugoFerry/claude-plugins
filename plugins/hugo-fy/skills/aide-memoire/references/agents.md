@@ -7,7 +7,7 @@ Parcourir la grille dans l'ordre et s'arrêter à la première ligne qui corresp
 1. **Tâche claire, quelques fichiers, étapes qui s'enchaînent** : seul.
 2. **Beaucoup à lire pour une réponse courte** (recherche dans le code, logs, documentation) : un sous-agent, `Explore` par exemple. Seul son résumé revient dans la conversation.
 3. **Plusieurs sous-tâches indépendantes** (dossiers différents, questions séparées) : des sous-agents en parallèle.
-4. **Travail qui doit être relu** : un sous-agent qui ne l'a pas écrit. `relecteur` pour du code, `critique` pour un plan, un document ou des prompts (voir [autocritique.md](autocritique.md)).
+4. **Travail qui doit être relu** : un sous-agent qui ne l'a pas écrit. `relecteur` pour du code à risque, `critique` pour un document ou des prompts que d'autres exécuteront (seuil dans [autocritique.md](autocritique.md)).
 5. **Question ouverte, cause inconnue, pistes à confronter, ou fonctionnalité répartie sur des dossiers séparés qui demande des échanges** : une équipe d'agents, avec trois coéquipiers au maximum, sur Sonnet. Demander à l'utilisateur avant de la lancer.
 
 Annoncer le choix en une ligne, avec sa raison.
@@ -49,6 +49,8 @@ Critère de fin : comment savoir que c'est terminé.
   - **Fort (raisonnement)** pour ce qui est ouvert ou demande du jugement (orchestration, architecture, synthèse, design, sécurité/droits, choix entre options, critique d'un livrable, textes importants) ;
   - **Très lourd / coûteux** *(si disponible)* : jamais sans l'accord de l'utilisateur ;
   - Les coéquipiers d'une équipe restent au niveau standard, car chacun est une session complète.
+- **Le bon effort aussi** : bas pour le mécanique, moyen par défaut, élevé pour le jugement. Il se fixe à chaque lancement, ou dans la définition de l'agent (champ `effort`).
+- **Un avertissement d'agent se vérifie**, il ne s'exécute pas : l'orchestrateur juge et termine ce que l'utilisateur a demandé. Ce qui demande l'accord de l'utilisateur le demande toujours.
 - **Borner la durée** avec `maxTurns`.
 - **Arrêter les coéquipiers** dès que leur travail est fini : ils consomment des tokens jusqu'à leur arrêt.
 

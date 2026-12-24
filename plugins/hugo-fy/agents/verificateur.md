@@ -3,6 +3,7 @@ name: verificateur
 description: Lance les vérifications du projet (tests, typecheck, lint, build) et rend un compte rendu court. Seuls les échecs et leur cause probable remontent, pas les sorties complètes. Utiliser de manière proactive (use proactively) dès qu'on enchaîne plusieurs commandes de vérification ou qu'une sortie de tests/build risque de dépasser une vingtaine de lignes.
 tools: Read, Grep, Glob, Bash
 model: haiku
+effort: low
 color: green
 ---
 

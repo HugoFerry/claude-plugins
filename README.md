@@ -16,6 +16,7 @@ Cette marketplace, `hugoferry`, contient pour l'instant un plugin : **hugo-fy**,
 | Hook `proteger-secrets` | Empêche Claude de lire ou de modifier un fichier secret (`.env`, clés, keystores, identifiants), avec un outil comme dans le terminal (Bash, PowerShell, terminal de l'app de bureau), sans bloquer un simple texte qui cite un de ces noms. Les modèles comme `.env.example` restent lisibles |
 | Hook `proteger-commandes` | Bloque les commandes destructrices irréversibles (`git reset --hard`, `git push --force/-f` sans `--force-with-lease`, `git clean -f`, `git checkout -- .`, `git restore .`, `git branch -D`, `rm -rf` / `Remove-Item -Recurse -Force` sur cible critique) dans Bash, PowerShell et le terminal de l'app de bureau |
 | Hook `avertir-projet` | Au début de chaque session dans un projet, fait dire à Claude où en est le projet : la dernière mise à niveau automatique (faite, partielle ou sautée, et pourquoi), les améliorations du kit en attente et qui les appliquera, et les changements non commités oubliés depuis plus de 12 heures |
+| Hook `rappel-modele` | Au début de chaque session, rappelle à Claude d'annoncer le modèle et l'effort conseillés avant une tâche, et de les fixer pour chaque sous-agent |
 
 S'installent avec le kit : `claude-code-setup` et `claude-md-management`, de la marketplace officielle d'Anthropic.
 
@@ -76,6 +77,7 @@ claude plugin validate ./plugins/hugo-fy
 node tests/proteger-secrets/lancer.mjs
 node tests/proteger-commandes/lancer.mjs
 node tests/publier/lancer.mjs
+node tests/rappel-modele/lancer.mjs
 node tests/bilan/lancer.mjs
 node tests/etudier-idee/lancer.mjs
 ```

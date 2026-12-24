@@ -17,23 +17,25 @@ L'auteur ne les avait pas vus.
 Pas de section pour la forme : « rien de notable » est une réponse valable. Exemple : « le site concurrent n'a pas pu être lu (erreur 403) : la comparaison avec ce qui t'inspire reste à faire avec toi ».
 
 **Faire attaquer par un autre.** Quand c'est utile, un sous-agent qui ne l'a pas écrit relit le livrable pour le faire tomber :
-- l'agent `critique` pour un document, un plan, des prompts ou un skill ;
+- l'agent `critique` pour un document, des prompts ou un skill que d'autres exécuteront ;
 - l'agent `relecteur` pour du code.
 
-**Quand c'est utile.** On ne lance pas un agent pour chaque tâche. Le seuil :
+**Quand c'est utile.** Les modèles récents (Opus 5.6) vérifient déjà beaucoup leur propre travail : un agent lancé pour « revérifier » coûte sans rien apporter. Un regard neuf garde sa valeur, parce qu'il ne connaît pas le raisonnement de l'auteur, mais seulement là où une erreur coûterait cher. Le seuil :
 
 | Livrable | Relecture |
 |---|---|
-| Une petite modification, ou un plan que l'utilisateur valide lui-même | Aucune : la section « Autocritique », ou une ligne « non vérifié », suffit |
-| Une fonctionnalité non triviale, avant le commit | Un sous-agent `relecteur` |
-| Un document ou des prompts qu'une autre session ou un tiers exécutera, un skill, une configuration partagée | Un sous-agent `critique` |
+| Un texte, un style, une petite correction couverte par un test, ou un plan que l'utilisateur valide lui-même | Aucune : la section « Autocritique », ou une ligne « non vérifié », suffit |
+| Du code qui touche aux droits, à la sécurité, aux données, à un calcul ou à un format partagé entre modules, avant le commit | Un sous-agent `relecteur`, un passage |
+| Un document ou des prompts qu'une autre session ou un tiers exécutera, un skill, une configuration partagée | Un sous-agent `critique`, un passage |
 | Un dossier complet, comme celui de `/hugo-fy:etudier-idee` | Les trois regards et la boucle, décrits plus bas |
 
-**Après chaque série de corrections, une passe de non-régression.** Chaque réécriture introduit ses propres incohérences.
+**Après les corrections, l'auteur relit ce qu'il a changé**, car chaque réécriture introduit ses propres incohérences. Un agent n'est relancé que si les corrections sont importantes, deux tours au plus. La passe de non-régression par un agent est réservée aux dossiers complets.
 
 **Remettre en cause ses choix.** Quand un fait contredit une décision précédente, le dire et corriger, même si c'était ma propre recommandation.
 
 **Revérifier les chiffres.** Un chiffre d'un sous-agent qui porte une décision se recalcule par un script avant d'être présenté. Sur un projet de jeu, un sous-agent Opus a donné avec assurance des pourcentages faux (72 % au lieu de 63 %).
+
+**Des tests proportionnés.** Pendant le travail, seulement les tests concernés par la modification ; la suite complète une fois à la fin. Un bug difficile à reproduire ou une migration risquée se vérifie autant que nécessaire.
 
 **Preuves avant de dire « fini ».** Chaque affirmation (« tests verts », « build OK », « corrigé ») s'appuie sur une commande exécutée *après* la dernière modification, jamais sur un passage antérieur ni sur une intuition (« devrait marcher »). Si une vérification n'a pas tourné, le dire clairement dans l'autocritique.
 

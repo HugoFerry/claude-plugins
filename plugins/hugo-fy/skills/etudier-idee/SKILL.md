@@ -24,7 +24,7 @@ Demande : $ARGUMENTS
   - Sonnet pour collecter des sources et pour relire selon une grille : chercheurs, complétude, cohérence, non-régression ;
   - Opus pour le jugement : synthèse, critiques, regard de l'exécutant, clôture.
 
-  Les scripts fixent ces modèles. Pour la vérification, chaque regard porte son champ `modele`.
+  Les scripts fixent ces modèles et l'effort : moyen partout, élevé pour la synthèse. Sans l'outil Workflow, donne les mêmes. Pour la vérification, chaque regard porte son champ `modele`.
 - **Le coût est réel, et il s'annonce avant de lancer.** Il faut 12 à 16 agents selon le nombre de tours de vérification, dont 5 à 7 sur Opus :
   - 9 pour l'étude ;
   - 3 au premier tour ;

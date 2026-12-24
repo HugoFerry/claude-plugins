@@ -1,5 +1,5 @@
 {
-  "description": "hugo-fy : empêche Claude de lire ou de modifier les fichiers secrets (.env, clés, keystores, identifiants) et bloque les commandes destructrices irréversibles, y compris par le terminal de l'app de bureau ; au début de chaque session, dit où en est le projet face au kit (mise à niveau, améliorations en attente, changements non commités oubliés)",
+  "description": "hugo-fy : empêche Claude de lire ou de modifier les fichiers secrets (.env, clés, keystores, identifiants) et bloque les commandes destructrices irréversibles, y compris par le terminal de l'app de bureau ; au début de chaque session, dit où en est le projet face au kit (mise à niveau, améliorations en attente, changements non commités oubliés) et rappelle d'annoncer le modèle et l'effort conseillés",
   "hooks": {
     "PreToolUse": [
       {
@@ -31,6 +31,16 @@
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/avertir-projet.mjs\"",
             "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "startup|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/rappel-modele.mjs\"",
+            "timeout": 10
           }
         ]
       }
